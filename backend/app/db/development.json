@@ -1,0 +1,411 @@
+[
+  {
+    "name": "Dumbbell Romanian Deadlift",
+    "movement_pattern": "Hip Hinge",
+    "default_sets": 3,
+    "default_reps": "10-12",
+    "default_rpe": 7.5,
+    "default_rest_seconds": 90,
+    "coaching_cue": "Keep shins vertical and hinge hips backward with neutral spine.",
+    "safe_regression": "Banded Pull-Through (Cable or Band)",
+    "code": "EX-001",
+    "muscle_group": "Hamstrings & Glutes",
+    "experience_level": "beginner",
+    "contraindications": [
+      "lower_back_injury"
+    ],
+    "equipment": [
+      "dumbbell"
+    ],
+    "is_verified": true,
+    "source_note": "Development fixture from original CoachPlan catalogue"
+  },
+  {
+    "name": "Barbell Back Squat",
+    "movement_pattern": "Knee Dominant",
+    "default_sets": 4,
+    "default_reps": "6-8",
+    "default_rpe": 8,
+    "default_rest_seconds": 120,
+    "coaching_cue": "Brace ribcage down, track knees over second toe.",
+    "safe_regression": "Glute Bridge March (Bodyweight)",
+    "code": "EX-002",
+    "muscle_group": "Quadriceps & Glutes",
+    "experience_level": "intermediate",
+    "contraindications": [
+      "knee_injury",
+      "lower_back_injury"
+    ],
+    "equipment": [
+      "barbell"
+    ],
+    "is_verified": true,
+    "source_note": "Development fixture from original CoachPlan catalogue"
+  },
+  {
+    "name": "Incline Dumbbell Press",
+    "movement_pattern": "Horizontal Push",
+    "default_sets": 3,
+    "default_reps": "8-12",
+    "default_rpe": 7.5,
+    "default_rest_seconds": 90,
+    "coaching_cue": "Set bench to 30\u00b0, tuck elbows at 45\u00b0 from torso.",
+    "safe_regression": "Neutral-Grip Cable Chest Press",
+    "code": "EX-003",
+    "muscle_group": "Upper Pectorals & Triceps",
+    "experience_level": "beginner",
+    "contraindications": [
+      "shoulder_injury",
+      "wrist_injury"
+    ],
+    "equipment": [
+      "bench",
+      "dumbbell"
+    ],
+    "is_verified": true,
+    "source_note": "Development fixture from original CoachPlan catalogue"
+  },
+  {
+    "name": "Chest-Supported Dumbbell Row",
+    "movement_pattern": "Horizontal Pull",
+    "default_sets": 3,
+    "default_reps": "10-12",
+    "default_rpe": 8,
+    "default_rest_seconds": 75,
+    "coaching_cue": "Drive elbows toward hips while keeping sternum pinned to pad.",
+    "safe_regression": "Seated Cable Row (Neutral Attachment)",
+    "code": "EX-004",
+    "muscle_group": "Rhomboids & Lats",
+    "experience_level": "beginner",
+    "contraindications": [],
+    "equipment": [
+      "bench",
+      "dumbbell"
+    ],
+    "is_verified": true,
+    "source_note": "Development fixture from original CoachPlan catalogue"
+  },
+  {
+    "name": "Seated Cable Lat Pulldown",
+    "movement_pattern": "Vertical Pull",
+    "default_sets": 3,
+    "default_reps": "10-12",
+    "default_rpe": 7.5,
+    "default_rest_seconds": 75,
+    "coaching_cue": "Depress scapulae before pulling attachment to upper chest.",
+    "safe_regression": "Seated Cable Row (Low Angle)",
+    "code": "EX-005",
+    "muscle_group": "Latissimus Dorsi",
+    "experience_level": "beginner",
+    "contraindications": [
+      "shoulder_injury"
+    ],
+    "equipment": [
+      "cable_machine"
+    ],
+    "is_verified": true,
+    "source_note": "Development fixture from original CoachPlan catalogue"
+  },
+  {
+    "name": "Seated Cable Row (Neutral Grip)",
+    "movement_pattern": "Horizontal Pull",
+    "default_sets": 3,
+    "default_reps": "10-14",
+    "default_rpe": 7.5,
+    "default_rest_seconds": 75,
+    "coaching_cue": "Pause 1 second at ribcage without lumbar hyperextension.",
+    "safe_regression": "Resistance Band Seated Row",
+    "code": "EX-006",
+    "muscle_group": "Mid-Back & Rear Delts",
+    "experience_level": "beginner",
+    "contraindications": [],
+    "equipment": [
+      "cable_machine"
+    ],
+    "is_verified": true,
+    "source_note": "Development fixture from original CoachPlan catalogue"
+  },
+  {
+    "name": "45\u00b0 Leg Press (Controlled Depth)",
+    "movement_pattern": "Knee Dominant",
+    "default_sets": 3,
+    "default_reps": "10-12",
+    "default_rpe": 7.5,
+    "default_rest_seconds": 90,
+    "coaching_cue": "Maintain full heel contact and keep pelvis flush on pad.",
+    "safe_regression": "Single-Leg Glute Bridge",
+    "code": "EX-007",
+    "muscle_group": "Quadriceps & Glutes",
+    "experience_level": "beginner",
+    "contraindications": [
+      "knee_injury"
+    ],
+    "equipment": [
+      "leg_press_machine"
+    ],
+    "is_verified": true,
+    "source_note": "Development fixture from original CoachPlan catalogue"
+  },
+  {
+    "name": "Elevated Glute Bridge March",
+    "movement_pattern": "Hip Hinge",
+    "default_sets": 3,
+    "default_reps": "12-16",
+    "default_rpe": 7,
+    "default_rest_seconds": 60,
+    "coaching_cue": "Hold hip extension steady while alternating controlled knee lifts.",
+    "safe_regression": "Isometric Glute Bridge Hold",
+    "code": "EX-008",
+    "muscle_group": "Glutes & Hamstrings",
+    "experience_level": "beginner",
+    "contraindications": [],
+    "equipment": [
+      "bodyweight"
+    ],
+    "is_verified": true,
+    "source_note": "Development fixture from original CoachPlan catalogue"
+  },
+  {
+    "name": "Cable Face Pull with External Rotation",
+    "movement_pattern": "Scapular Control",
+    "default_sets": 3,
+    "default_reps": "12-15",
+    "default_rpe": 7,
+    "default_rest_seconds": 60,
+    "coaching_cue": "Lead with thumbs back toward ears; keep ribs stacked.",
+    "safe_regression": "Banded Pull-Apart",
+    "code": "EX-009",
+    "muscle_group": "Rear Delts & Rotator Cuff",
+    "experience_level": "beginner",
+    "contraindications": [],
+    "equipment": [
+      "cable_machine"
+    ],
+    "is_verified": true,
+    "source_note": "Development fixture from original CoachPlan catalogue"
+  },
+  {
+    "name": "Resistance Band Terminal Knee Extension",
+    "movement_pattern": "Knee Stabilization",
+    "default_sets": 3,
+    "default_reps": "15-20",
+    "default_rpe": 6.5,
+    "default_rest_seconds": 45,
+    "coaching_cue": "Slow 2-second eccentric return; zero anterior knee shear.",
+    "safe_regression": "Isometric Quad Set",
+    "code": "EX-010",
+    "muscle_group": "VMO & Quadriceps",
+    "experience_level": "beginner",
+    "contraindications": [],
+    "equipment": [
+      "resistance_band"
+    ],
+    "is_verified": true,
+    "source_note": "Development fixture from original CoachPlan catalogue"
+  },
+  {
+    "name": "Dead Bug Anti-Extension Hold",
+    "movement_pattern": "Core Stability",
+    "default_sets": 3,
+    "default_reps": "8-10/side",
+    "default_rpe": 7,
+    "default_rest_seconds": 45,
+    "coaching_cue": "Press lower back gently into mat throughout opposite reach.",
+    "safe_regression": "Bent-Knee Dead Bug March",
+    "code": "EX-011",
+    "muscle_group": "Deep Abdominals",
+    "experience_level": "beginner",
+    "contraindications": [],
+    "equipment": [
+      "bodyweight"
+    ],
+    "is_verified": true,
+    "source_note": "Development fixture from original CoachPlan catalogue"
+  },
+  {
+    "name": "Standing Cable Chest Press",
+    "movement_pattern": "Horizontal Push",
+    "default_sets": 3,
+    "default_reps": "10-12",
+    "default_rpe": 7.5,
+    "default_rest_seconds": 75,
+    "coaching_cue": "Split stance for balance; keep wrists stacked over forearms.",
+    "safe_regression": "Resistance Band Standing Press",
+    "code": "EX-012",
+    "muscle_group": "Pectorals & Anterior Core",
+    "experience_level": "beginner",
+    "contraindications": [
+      "wrist_injury"
+    ],
+    "equipment": [
+      "cable_machine"
+    ],
+    "is_verified": true,
+    "source_note": "Development fixture from original CoachPlan catalogue"
+  },
+  {
+    "name": "Kettlebell Suitcase Carry",
+    "movement_pattern": "Loaded Carry",
+    "default_sets": 3,
+    "default_reps": "30m/side",
+    "default_rpe": 7.5,
+    "default_rest_seconds": 60,
+    "coaching_cue": "Walk tall without lateral trunk lean toward loaded side.",
+    "safe_regression": "Side Plank on Forearms",
+    "code": "EX-013",
+    "muscle_group": "Obliques & Grip",
+    "experience_level": "beginner",
+    "contraindications": [
+      "wrist_injury"
+    ],
+    "equipment": [
+      "kettlebell"
+    ],
+    "is_verified": true,
+    "source_note": "Development fixture from original CoachPlan catalogue"
+  },
+  {
+    "name": "Barbell Overhead Press",
+    "movement_pattern": "Vertical Push",
+    "default_sets": 4,
+    "default_reps": "5-7",
+    "default_rpe": 8,
+    "default_rest_seconds": 120,
+    "coaching_cue": "Squeeze glutes, press vertically past chin, lock overhead.",
+    "safe_regression": "Landmine Half-Kneeling Press",
+    "code": "EX-014",
+    "muscle_group": "Deltoids & Triceps",
+    "experience_level": "intermediate",
+    "contraindications": [
+      "shoulder_injury",
+      "lower_back_injury",
+      "wrist_injury"
+    ],
+    "equipment": [
+      "barbell"
+    ],
+    "is_verified": true,
+    "source_note": "Development fixture from original CoachPlan catalogue"
+  },
+  {
+    "name": "Dumbbell Hammer Curl",
+    "movement_pattern": "Elbow Flexion",
+    "default_sets": 3,
+    "default_reps": "10-12",
+    "default_rpe": 7.5,
+    "default_rest_seconds": 60,
+    "coaching_cue": "Neutral thumb-up grip; keep elbows pinned at sides.",
+    "safe_regression": "Resistance Band Hammer Curl",
+    "code": "EX-015",
+    "muscle_group": "Brachioradialis & Biceps",
+    "experience_level": "beginner",
+    "contraindications": [
+      "elbow_injury"
+    ],
+    "equipment": [
+      "dumbbell"
+    ],
+    "is_verified": true,
+    "source_note": "Development fixture from original CoachPlan catalogue"
+  },
+  {
+    "name": "Cable Triceps Rope Pushdown",
+    "movement_pattern": "Elbow Extension",
+    "default_sets": 3,
+    "default_reps": "12-15",
+    "default_rpe": 7.5,
+    "default_rest_seconds": 60,
+    "coaching_cue": "Keep upper arms vertical and spread rope slightly at bottom.",
+    "safe_regression": "Banded Triceps Pressdown",
+    "code": "EX-016",
+    "muscle_group": "Triceps Brachii",
+    "experience_level": "beginner",
+    "contraindications": [
+      "elbow_injury"
+    ],
+    "equipment": [
+      "cable_machine"
+    ],
+    "is_verified": true,
+    "source_note": "Development fixture from original CoachPlan catalogue"
+  },
+  {
+    "name": "Dumbbell Goblet Box Squat",
+    "movement_pattern": "Knee Dominant",
+    "default_sets": 3,
+    "default_reps": "8-10",
+    "default_rpe": 7.5,
+    "default_rest_seconds": 90,
+    "coaching_cue": "Sit back smoothly to parallel box height and drive through heels.",
+    "safe_regression": "Hip Thrust on Bench",
+    "code": "EX-017",
+    "muscle_group": "Quads & Glutes",
+    "experience_level": "beginner",
+    "contraindications": [
+      "knee_injury"
+    ],
+    "equipment": [
+      "dumbbell"
+    ],
+    "is_verified": true,
+    "source_note": "Development fixture from original CoachPlan catalogue"
+  },
+  {
+    "name": "Banded Hip Hinge Pull-Through",
+    "movement_pattern": "Hip Hinge",
+    "default_sets": 3,
+    "default_reps": "12-15",
+    "default_rpe": 7,
+    "default_rest_seconds": 60,
+    "coaching_cue": "Snap hips into tall plank at top without overarching lower back.",
+    "safe_regression": "Bodyweight Good Morning",
+    "code": "EX-018",
+    "muscle_group": "Glutes & Hamstrings",
+    "experience_level": "beginner",
+    "contraindications": [],
+    "equipment": [
+      "resistance_band"
+    ],
+    "is_verified": true,
+    "source_note": "Development fixture from original CoachPlan catalogue"
+  },
+  {
+    "name": "Dumbbell Hip Thrust on Bench",
+    "movement_pattern": "Hip Extension",
+    "default_sets": 3,
+    "default_reps": "10-12",
+    "default_rpe": 8,
+    "default_rest_seconds": 75,
+    "coaching_cue": "Chin tucked, ribs down, 1-second peak lockout.",
+    "safe_regression": "Floor Glute Bridge",
+    "code": "EX-019",
+    "muscle_group": "Gluteus Maximus",
+    "experience_level": "beginner",
+    "contraindications": [],
+    "equipment": [
+      "bench",
+      "dumbbell"
+    ],
+    "is_verified": true,
+    "source_note": "Development fixture from original CoachPlan catalogue"
+  },
+  {
+    "name": "Banded Scapular Wall Slide",
+    "movement_pattern": "Shoulder Mobility",
+    "default_sets": 2,
+    "default_reps": "12",
+    "default_rpe": 6,
+    "default_rest_seconds": 45,
+    "coaching_cue": "Maintain outward tension on band while gliding forearms upward.",
+    "safe_regression": "Prone Y-T-W Raise",
+    "code": "EX-020",
+    "muscle_group": "Serratus Anterior & Lower Traps",
+    "experience_level": "beginner",
+    "contraindications": [],
+    "equipment": [
+      "resistance_band"
+    ],
+    "is_verified": true,
+    "source_note": "Development fixture from original CoachPlan catalogue"
+  }
+]
