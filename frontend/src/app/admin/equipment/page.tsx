@@ -1,9 +1,19 @@
 "use client";
+import { useRef, useState } from "react";
 import { workspacePage } from "@/components/layout/AppShell";
 
-import { CatalogueEditor } from "@/components/admin/CatalogueEditor";
+import {
+  CatalogueEditor,
+  type EquipmentEditorMode,
+} from "@/components/admin/CatalogueEditor";
 
-import { AlertTriangle, CheckCircle2, ShieldAlert, Wrench } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Pencil,
+  ShieldAlert,
+  Wrench,
+} from "lucide-react";
 
 import { useCoachPlan } from "@/components/providers/CoachPlanProvider";
 
@@ -16,6 +26,23 @@ function AdminEquipmentInventoryPage() {
   const outOfServiceItems = equipmentInventory.filter(
     (item) => item.status === "Out of Service",
   );
+  const [editorOpen, setEditorOpen] = useState(true);
+  const [editorMode, setEditorMode] = useState<EquipmentEditorMode | undefined>(
+    undefined,
+  );
+  const [selectedEquipmentId, setSelectedEquipmentId] = useState<string>("");
+  const [focusToken, setFocusToken] = useState(0);
+  const editorRef = useRef<HTMLDivElement | null>(null);
+
+  const handleCardEdit = (id: string) => {
+    setSelectedEquipmentId(id);
+    setEditorMode("edit");
+    setEditorOpen(true);
+    setFocusToken((t) => t + 1);
+    requestAnimationFrame(() => {
+      editorRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  };
 
   return (
     <>
@@ -48,7 +75,18 @@ function AdminEquipmentInventoryPage() {
           </div>
         </section>
 
-        <CatalogueEditor inventory />
+        <div ref={editorRef} className="scroll-mt-4">
+          <CatalogueEditor
+            inventory
+            open={editorOpen}
+            onOpenChange={setEditorOpen}
+            mode={editorMode}
+            onModeChange={setEditorMode}
+            selectedId={selectedEquipmentId}
+            onSelectId={setSelectedEquipmentId}
+            focusToken={focusToken}
+          />
+        </div>
         {impactedPlans.length > 0 ? (
           <section className="equipment-alert rounded-2xl border-2 border-[#FCA5A5] bg-[#FEE2E2]/70 p-5"
           >
@@ -84,13 +122,23 @@ function AdminEquipmentInventoryPage() {
           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
             {equipmentInventory.map((item) => {
               const isAvailable = item.status === "Available";
+              const isEditing =
+                editorOpen &&
+                (editorMode ?? "edit") === "edit" &&
+                (selectedEquipmentId
+                  ? selectedEquipmentId === item.id
+                  : equipmentInventory[0]?.id === item.id);
               return (
                 <div key={item.type} className="equipment-card">
                   <div
-                    className={`h-full rounded-2xl border p-4 transition motion-safe:hover:-translate-y-0.5 ${
+                    className={`flex h-full flex-col rounded-2xl border p-4 transition motion-safe:hover:-translate-y-0.5 ${
                       isAvailable
-                        ? "border-[#E2E0D8] bg-white"
-                        : "border-[#FCA5A5] bg-[#FEE2E2]/45"
+                        ? isEditing
+                          ? "border-[#1B4332] bg-white ring-2 ring-[#1B4332]/20"
+                          : "border-[#E2E0D8] bg-white"
+                        : isEditing
+                          ? "border-[#B91C1C] bg-[#FEE2E2]/45 ring-2 ring-[#B91C1C]/20"
+                          : "border-[#FCA5A5] bg-[#FEE2E2]/45"
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
@@ -117,31 +165,42 @@ function AdminEquipmentInventoryPage() {
                       {item.label}
                     </h2>
                     <div className="mt-1 text-[11px] text-[#525866]">
-                      {item.zone} •{" "}
+                      {item.zone || "Zone not set"} •{" "}
                       <span className="font-mono tabular-nums">
                         {item.units_operational}/{item.units_total} units
                       </span>
                     </div>
-                    <p className="mt-2 text-[11px] leading-snug text-[#525866]">
-                      {item.maintenance_note}
+                    <p className="mt-2 flex-1 text-[11px] leading-snug text-[#525866]">
+                      {item.maintenance_note || "No maintenance note recorded."}
                     </p>
 
-                    <button
-                      type="button"
-                      onClick={() => toggleEquipmentStatus(item.type)}
-                      className={`mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition motion-safe:hover:-translate-y-px motion-safe:active:scale-[.97] ${
-                        isAvailable
-                          ? "border-[#E2E0D8] bg-[#F7F6F2] text-[#14181F] hover:border-[#FCA5A5] hover:bg-[#FEE2E2] hover:text-[#B91C1C]"
-                          : "border-[#86EFAC] bg-[#15803D] text-white hover:bg-[#166534]"
-                      }`}
-                    >
-                      <Wrench className="h-3.5 w-3.5" />
-                      <span>
-                        {isAvailable
-                          ? "Mark Out of Service"
-                          : "Restore to Available"}
-                      </span>
-                    </button>
+                    <div className="mt-3 flex flex-col gap-2">
+                      <button
+                        type="button"
+                        aria-label={`Edit ${item.label}`}
+                        onClick={() => handleCardEdit(item.id)}
+                        className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#1B4332]/25 bg-[#E8F1EC] px-3 py-2 text-xs font-semibold text-[#1B4332] transition hover:bg-[#1B4332] hover:text-white motion-safe:hover:-translate-y-px motion-safe:active:scale-[.97]"
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                        <span>Edit</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => toggleEquipmentStatus(item.type)}
+                        className={`flex w-full items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition motion-safe:hover:-translate-y-px motion-safe:active:scale-[.97] ${
+                          isAvailable
+                            ? "border-[#E2E0D8] bg-[#F7F6F2] text-[#14181F] hover:border-[#FCA5A5] hover:bg-[#FEE2E2] hover:text-[#B91C1C]"
+                            : "border-[#86EFAC] bg-[#15803D] text-white hover:bg-[#166534]"
+                        }`}
+                      >
+                        <Wrench className="h-3.5 w-3.5" />
+                        <span>
+                          {isAvailable
+                            ? "Mark Out of Service"
+                            : "Restore to Available"}
+                        </span>
+                      </button>
+                    </div>
                   </div>
                 </div>
               );
