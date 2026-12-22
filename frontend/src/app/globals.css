@@ -1,0 +1,263 @@
+@import "tailwindcss" source("../");
+
+:root {
+  --bg-canvas: #f7f6f2;
+  --bg-surface: #ffffff;
+  --bg-surface-muted: #f1efe9;
+  --bg-ink: #14181f;
+  --bg-ink-elevated: #1d232d;
+
+  --border-hairline: #e2e0d8;
+  --border-strong: #c9c5b9;
+
+  --text-primary: #14181f;
+  --text-secondary: #525866;
+  --text-muted: #767c89;
+
+  --accent-emerald: #1b4332;
+  --accent-emerald-hover: #143326;
+  --accent-emerald-soft: #e8f1ec;
+
+  --status-draft: #d97706;
+  --status-draft-bg: #fef3c7;
+  --status-active: #15803d;
+  --status-active-bg: #dcfce7;
+  --status-alert: #b91c1c;
+  --status-alert-bg: #fee2e2;
+}
+.login-panel {
+  animation: enter-panel 0.2s ease-out;
+}
+.equipment-card, .equipment-alert {
+  animation: enter-panel 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  --entry-offset: 10px;
+}
+.equipment-alert {
+  --entry-offset: -8px;
+}
+@keyframes enter-panel {
+  from {
+    opacity: 0;
+    transform: translateY(var(--entry-offset, 8px));
+  }
+}
+
+@theme inline {
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-surface-muted: var(--bg-surface-muted);
+  --color-ink: var(--bg-ink);
+  --color-ink-elevated: var(--bg-ink-elevated);
+  --color-hairline: var(--border-hairline);
+  --color-primary-text: var(--text-primary);
+  --color-secondary-text: var(--text-secondary);
+  --color-brand: var(--accent-emerald);
+  --color-brand-hover: var(--accent-emerald-hover);
+  --color-status-draft: var(--status-draft);
+  --color-status-active: var(--status-active);
+  --color-status-alert: var(--status-alert);
+  --font-sans:
+    var(--font-sans-display), "Plus Jakarta Sans", -apple-system,
+    BlinkMacSystemFont, sans-serif;
+  --font-mono: var(--font-mono-code), ui-monospace, SFMono-Regular, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle athletic grid texture for hero/dark panels */
+.bg-athletic-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Custom thin scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #d0cdc3;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #a9a497;
+}
+
+@layer components {
+  .panel {
+    @apply rounded-2xl border border-hairline bg-white;
+    box-shadow: 0 2px 5px #14181f03;
+  }
+  .eyebrow {
+    @apply text-[10px] font-bold uppercase tracking-[.16em] text-brand;
+  }
+  .btn,
+  .btn-quiet,
+  .icon-btn {
+    @apply inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl px-4 py-2 text-[13px] font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn {
+    @apply bg-brand text-white hover:bg-[#2D6A4F];
+  }
+  .btn-quiet,
+  .icon-btn {
+    @apply border border-hairline bg-white text-ink hover:border-[#93af9e] hover:text-brand;
+  }
+  .icon-btn {
+    @apply size-10 p-0;
+  }
+  .field {
+    @apply min-h-11 w-full min-w-0 rounded-xl border border-hairline bg-white px-3 py-2 text-sm text-ink;
+  }
+  .side-link {
+    @apply flex min-h-12 items-center gap-3 rounded-xl px-4 text-[14px] font-semibold text-[#bcc6ce] transition-colors hover:bg-white/5 hover:text-white;
+  }
+  .side-link[aria-current="page"] {
+    background: #1b4332;
+    color: #fff;
+    box-shadow: inset 3px 0 #94d9ae;
+  }
+  .page-title {
+    @apply text-[26px] font-extrabold leading-tight tracking-tight text-ink sm:text-[30px];
+  }
+  .gym-loader {
+    @apply flex flex-col items-center justify-center gap-3 text-sm font-semibold text-brand;
+  }
+}
+button:not(:disabled),
+select,
+summary {
+  cursor: pointer;
+}
+:where(button, a, input, textarea, select, summary):focus-visible {
+  outline: 3px solid #428867;
+  outline-offset: 3px;
+}
+input,
+select,
+textarea {
+  accent-color: #1b4332;
+}
+input::placeholder {
+  color: #707782;
+}
+.workspace {
+  overflow-wrap: anywhere;
+}
+.workspace :where(section, article, aside, fieldset) {
+  min-width: 0;
+}
+.workspace :where(h1, h2, h3) {
+  text-wrap: balance;
+}
+.lift-arm {
+  transform-origin: 48px 70px;
+  animation: curl 1.65s ease-in-out infinite;
+}
+.lift-shadow {
+  transform-origin: center;
+  animation: ground 1.65s ease-in-out infinite;
+}
+@keyframes curl {
+  0%,
+  100% {
+    transform: rotate(-68deg);
+  }
+  50% {
+    transform: rotate(46deg);
+  }
+}
+@keyframes ground {
+  50% {
+    transform: scaleX(0.83);
+    opacity: 0.23;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::after,
+  *::before {
+    animation: none !important;
+    transition-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media (max-width: 640px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+    max-width: 100%;
+  }
+  .workspace .grid-cols-3 > div {
+    padding-inline: 0.6rem;
+  }
+}
+
+.roster th,
+.roster td {
+  padding: 1rem 0.85rem;
+}
+.roster th:first-child,
+.roster td:first-child {
+  padding-left: 1.25rem;
+}
+.roster td:nth-child(2) {
+  max-width: 215px;
+}
+@media (max-width: 1199px) {
+  .roster,
+  .roster tbody,
+  .roster tr {
+    display: block;
+  }
+  .roster thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .roster tr {
+    padding: 1rem;
+  }
+  .roster td,
+  .roster td:first-child,
+  .roster td:nth-child(2) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: none;
+    gap: 10px;
+    padding: 0.4rem 0;
+  }
+  .roster td[data-label]::before {
+    content: attr(data-label);
+    font-size: 12px;
+    color: #525866;
+    margin-right: auto;
+  }
+  .roster td:nth-child(2) div {
+    display: none;
+  }
+}
