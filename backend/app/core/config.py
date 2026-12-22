@@ -22,6 +22,7 @@ class Settings(BaseSettings):
     ml_mode: Literal["module", "api", "mock", "rule_based", "disabled"] = "module"
     ml_service_url: str = ""
     ml_module: str = "ml:recommend"
+    ml_adapter: Literal["contract", "aiml_service"] = "contract"
     ml_fallback_to_rules: bool = False
     gym_timezone: str = "Asia/Kolkata"
 
