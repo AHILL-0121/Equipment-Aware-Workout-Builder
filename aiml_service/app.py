@@ -1,8 +1,13 @@
 """FastAPI transport layer for the PS16 AI/ML recommendation service."""
+import logging
+
 from fastapi import FastAPI, HTTPException
 
 from engine import evaluate_request
 from schemas import RecommendationRequest, RecommendationResponse
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+logger = logging.getLogger("aiml_service")
 
 app = FastAPI(
     title="PS16 AI&ML Workout Engine",
@@ -20,9 +25,19 @@ def health() -> dict[str, str]:
 @app.post("/recommend", response_model=RecommendationResponse)
 def recommend(request: RecommendationRequest) -> RecommendationResponse:
     """Run the deterministic safety, ranking and draft-assembly pipeline."""
+    catalog_source = "request_catalog" if request.catalog is not None else "seed_json"
     try:
-        early_result = evaluate_request(request)
+        early_result = evaluate_request(request, catalog=request.catalog)
     except (OSError, ValueError) as exc:
+        logger.exception("Catalog load failed for trainee_id=%s", request.trainee_id)
         raise HTTPException(status_code=500, detail="Exercise catalog could not be loaded.") from exc
 
-    return RecommendationResponse.model_validate(early_result)
+    response = RecommendationResponse.model_validate(early_result)
+    logger.info(
+        "recommend trainee_id=%s status=%s catalog=%s summary=%s",
+        response.trainee_id,
+        response.status,
+        catalog_source,
+        response.filtered_summary.model_dump() if response.filtered_summary else None,
+    )
+    return response
