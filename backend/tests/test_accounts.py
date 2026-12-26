@@ -1,7 +1,7 @@
 from secrets import token_urlsafe
 
 import pytest
-from conftest import PASSWORD, login
+from conftest import PASSWORD, TEMPORARY, finish_onboarding, login
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
 from sqlalchemy import select
@@ -45,7 +45,7 @@ def test_unassigned_and_lifecycle(seeded):
         "username": "Member.One",
         "name": "Member",
         "gender": "male",
-        "passcode": PASSWORD,
+        "passcode": TEMPORARY,
         "trainee_id": "TEST-1",
         "experience_level": "beginner",
         "goals": "strength",
@@ -65,7 +65,7 @@ def test_unassigned_and_lifecycle(seeded):
     path = USERS + "/TEST-1"
     assert c.patch(path, json={"role": "admin"}).status_code == 422
     with TestClient(app, headers={"X-CoachPlan": "1"}) as member:
-        login(member, "member.one")
+        finish_onboarding(member, "member.one")
         assert member.get("/api/trainee/dashboard").json()["trainers"] == []
         assert member.post(USERS, json=body).status_code == 403
         assert (
@@ -168,7 +168,7 @@ def test_roster_pages_and_login_after_restart(client):
         "role": "trainer",
         "gender": "female",
         "username": " MiXeD.Test ",
-        "password": PASSWORD,
+        "password": TEMPORARY,
         "id": "COACH-02",
         "title": "Coach",
         "credentials": "Test",
@@ -178,10 +178,10 @@ def test_roster_pages_and_login_after_restart(client):
     assert response.status_code == 201 and response.json()["is_active"]
     with Session() as db:
         user = db.scalar(select(User).where(User.code == "COACH-02"))
-        assert user.username == "MiXeD.Test" and verify(user.password_hash, PASSWORD)
+        assert user.username == "MiXeD.Test" and verify(user.password_hash, TEMPORARY)
     Session.kw["bind"].dispose()
     with TestClient(app, headers={"X-CoachPlan": "1"}) as fresh:
-        assert login(fresh, " mixed.test ")["role"] == "trainer"
+        assert finish_onboarding(fresh, " mixed.test ")["role"] == "trainer"
         assert fresh.get("/api/admin/roster?include_choices=true").status_code == 403
         assert fresh.get("/api/admin/roster").status_code == 403
         assert fresh.get("/api/trainer/dashboard?include_catalogue=false").json()["exercises"] == []

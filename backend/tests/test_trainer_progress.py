@@ -1,7 +1,7 @@
 from datetime import timedelta
 from uuid import UUID
 
-from conftest import PASSWORD, login
+from conftest import TEMPORARY, finish_onboarding, login
 from sqlalchemy import select
 from test_api import draft, review
 
@@ -44,12 +44,12 @@ def test_progress_scope_search_and_validation(client):
                 "gender": "female",
                 "title": "Trainer",
                 "credentials": "Qualified",
-                "passcode": PASSWORD,
+                "passcode": TEMPORARY,
             },
         ).status_code
         == 201
     )
-    login(c, "second")
+    finish_onboarding(c, "second")
     assert c.get(URL).json()["choices"] == []
     assert c.get(URL + "?trainee_id=TRN-101").status_code == 404
     assert c.get("/api/trainer/trainees/TRN-101/progress").status_code == 404
