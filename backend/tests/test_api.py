@@ -333,8 +333,10 @@ def test_race(client):
 
 
 def test_business_rules():
-    assert counts([])["adherence_pct"] == 0
-    assert counts([None, {"status": "Completed"}])["adherence_pct"] == 50
+    # No eligible sessions is distinct from missing every eligible workout.
+    assert counts([])["adherence_pct"] is None
+    assert counts([None, {"status": "Completed"}])["adherence_pct"] == 100
+    assert counts([{"status": "Missed"}])["adherence_pct"] == 0
     with pytest.raises(ValidationError):
         Constraints(**{**payload, "days_per_week": True})
     v = Version(approved_at=now(), days=[1, 2, 3])

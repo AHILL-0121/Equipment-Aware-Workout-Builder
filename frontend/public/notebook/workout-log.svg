@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="464" height="220" viewBox="0 0 464 220" aria-hidden="true" focusable="false">
+  <rect width="464" height="220" fill="#F6F4ED"/>
+  <g fill="none" stroke="#172C23" stroke-width="2" stroke-linejoin="miter" stroke-linecap="butt" font-family="DM Sans, Arial, sans-serif" font-weight="650" font-size="14" style="font-variant-numeric:tabular-nums">
+    <g transform="translate(16 -1)">
+    <!-- Cloth cover and the cut edges of two signatures. -->
+    <g transform="rotate(4 199 106)">
+      <path fill="#183D2D" d="M63 40Q63 34 70 34H324Q332 34 332 42V177Q332 184 324 184H211L204 187H190L184 184H70Q63 184 63 177Z"/>
+      <path fill="#D2D6C9" d="M70 39Q157 24 198 44Q240 21 325 39V176Q241 164 198 182Q157 167 70 176Z"/>
+      <path stroke-width="1.2" stroke="#60675F" d="M72 172Q143 162 188 176M208 175Q240 163 322 171"/>
+      <path fill="#C5A46C" d="M107 154H123V204L115 198L107 204Z"/>
+      <path fill="#F6F4ED" d="M73 32Q147 17 198 40V176Q154 156 73 168Z"/>
+      <path fill="#E9EBDD" d="M198 40Q239 15 321 29V167Q246 155 198 176Z"/>
+      <path fill="#F6F4ED" stroke-width="1.2" d="M206 39Q249 16 321 29V167Q256 156 206 172Z"/>
+      <path stroke-width="1.2" stroke="#D2D6C9" d="M188 38L188 168M81 63Q128 54 180 66M81 80Q128 71 180 83M81 97Q128 88 180 100M81 114Q128 105 180 117M81 131Q128 122 180 134M81 148Q128 139 180 151"/>
+      <path stroke-width="1.2" stroke="#C5A46C" d="M96 32V162"/>
+      <path stroke-width="1.2" stroke="#D2D6C9" d="M216 58Q259 45 311 52M216 75Q259 62 311 69M216 92Q259 79 311 86M216 109Q259 96 311 103M216 126Q259 113 311 120M216 143Q259 130 311 137"/>
+      <path stroke-width="1.5" stroke-linecap="round" d="M195 54q3 2 7-1M195 62q4 2 7-1M195 151q4 2 7-1M195 159q3 2 7-1"/>
+      <text x="106" y="51" font-size="15" stroke="none" fill="#183D2D">Set 01</text>
+      <!-- Freehand 3 × 10 and a double underline. -->
+      <g stroke-linecap="round" stroke-linejoin="round" transform="rotate(-8 141 92)">
+        <path stroke-width="2.8" d="M107 79Q116 72 121 77T112 90C134 86 118 111 105 101M132 85L143 98M144 84L132 99M151 82L159 75L155 102M174 75C164 77 161 102 170 102S185 72 174 75Z"/>
+        <path stroke="#34654A" stroke-width="2.2" d="M105 112Q137 106 177 111M117 116Q142 112 163 114"/>
+      </g>
+      <g transform="rotate(-6 262 64)">
+        <text x="223" y="63" font-size="16" fill="#183D2D" stroke="none">Done</text>
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8" stroke="#34654A" d="M274 56Q280 59 282 65Q290 53 303 44"/>
+        <path stroke-linecap="round" stroke-width="2" stroke="#C5A46C" d="M223 69Q240 66 259 68"/>
+      </g>
+      <path stroke-width="1.5" stroke="#60675F" d="M224 90Q246 84 273 85M224 106Q238 102 259 102"/>
+    </g>
+    <!-- Low hex heads, faceted steel and a knurled handle. -->
+    <g transform="translate(315 153) rotate(-12)">
+      <path fill="#D2D6C9" d="M-62-7H62V7H-62Z"/>
+      <path stroke-width="1.2" d="M-57 3H57M-38-7V7M38-7V7"/>
+      <path stroke-width="1.2" stroke="#60675F" d="M-32 3l6-10M-26 3l6-10M-20 3l6-10M-14 3l6-10M-8 3l6-10M-2 3l6-10M4 3l6-10M10 3l6-10M16 3l6-10M22 3l6-10M28 3l6-10"/>
+      <path fill="#C5A46C" d="M-56-12H-44V12H-56ZM44-12H56V12H44Z"/>
+      <g fill="#34654A">
+        <path d="M-79-31H-58L-50-17V17L-58 31H-79L-91 17V-17Z"/>
+        <path d="M62-31H82L91-17V17L82 31H62L50 17V-17Z"/>
+      </g>
+      <path fill="#183D2D" d="M-79-31L-67-17V17L-79 31L-91 17V-17ZM62-31L74-17V17L62 31L50 17V-17Z"/>
+      <path fill="#172C23" d="M-91 17H-50L-58 31H-79ZM50 17H91L82 31H62Z"/>
+      <path stroke="#D2D6C9" stroke-width="1.2" d="M-87-17H-54M54-17H87M-65-14V14M76-14V14"/>
+      <path stroke="#172C23" stroke-width="1.6" d="M-73-31L-61-17V17M68-31L80-17V17"/>
+      <path stroke="#E9EBDD" stroke-width="1.3" d="M-79-9L-73-5V5L-79 9L-85 5V-5ZM62-9L68-5V5L62 9L56 5V-5Z"/>
+    </g>
+    </g>
+  </g>
+</svg>

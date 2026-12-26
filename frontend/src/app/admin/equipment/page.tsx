@@ -47,35 +47,35 @@ function AdminEquipmentInventoryPage() {
   return (
     <>
       <div className="space-y-6">
-        <section className="flex flex-col gap-3 rounded-2xl border border-[#E2E0D8] bg-white p-6 sm:flex-row sm:items-center sm:justify-between">
+        <section className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#1B4332]">
+            <span className="eyebrow">
               Gym floor
             </span>
-            <h1 className="mt-1 text-xl font-bold tracking-tight text-[#14181F]">
+            <h1 className="mt-1 page-title">
               Equipment
             </h1>
-            <p className="mt-0.5 text-xs text-[#525866]">
+            <p className="mt-1.5 text-sm text-secondary-text">
               Taking a station out of service pauses affected workout plans.
             </p>
           </div>
-          <div className="flex items-center gap-3 font-mono text-xs tabular-nums">
-            <span className="rounded-lg border border-[#E2E0D8] bg-[#F7F6F2] px-3 py-2 font-semibold text-[#15803D]">
-              {equipmentInventory.length - outOfServiceItems.length} Available
+          <div className="flex shrink-0 flex-wrap items-center gap-3 text-sm tabular-nums">
+            <span className="font-semibold text-status-active">
+              {equipmentInventory.length - outOfServiceItems.length} available
             </span>
             <span
-              className={`rounded-lg border px-3 py-2 font-semibold ${
+              className={`border-l border-hairline pl-3 font-semibold ${
                 outOfServiceItems.length > 0
-                  ? "border-[#FCA5A5] bg-[#FEE2E2] text-[#B91C1C]"
-                  : "border-[#E2E0D8] bg-[#F7F6F2] text-[#525866]"
+                  ? "text-status-alert"
+                  : "text-secondary-text"
               }`}
             >
-              {outOfServiceItems.length} Out of Service
+              {outOfServiceItems.length} out of service
             </span>
           </div>
         </section>
 
-        <div ref={editorRef} className="scroll-mt-4">
+        <div ref={editorRef} className="scroll-mt-20">
           <CatalogueEditor
             inventory
             open={editorOpen}
@@ -88,12 +88,12 @@ function AdminEquipmentInventoryPage() {
           />
         </div>
         {impactedPlans.length > 0 ? (
-          <section className="equipment-alert rounded-2xl border-2 border-[#FCA5A5] bg-[#FEE2E2]/70 p-5"
+          <section className="equipment-alert rounded-md border-2 border-status-alert/35 bg-alert-soft/70 p-5"
           >
             <div className="flex items-start gap-3">
-              <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#B91C1C]" />
+              <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-status-alert" />
               <div className="flex-1 text-xs">
-                <div className="font-bold uppercase tracking-wide text-[#B91C1C]">
+                <div className="font-bold text-status-alert">
                   Plans affected by equipment downtime
                 </div>
                 <p className="mt-1 text-[#7F1D1D]">
@@ -104,10 +104,10 @@ function AdminEquipmentInventoryPage() {
                   {impactedPlans.map((imp) => (
                     <li
                       key={imp.id}
-                      className="rounded-lg bg-white/80 px-3 py-2 font-semibold text-[#14181F]"
+                      className="rounded-md bg-white/80 px-3 py-2 font-semibold text-ink"
                     >
                       {imp.name} ({imp.id}):{" "}
-                      <span className="font-normal text-[#525866]">
+                      <span className="font-normal text-secondary-text">
                         Uses {imp.exercises.join(", ")}
                       </span>
                     </li>
@@ -119,7 +119,7 @@ function AdminEquipmentInventoryPage() {
         ) : null}
 
         <section>
-          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {equipmentInventory.map((item) => {
               const isAvailable = item.status === "Available";
               const isEditing =
@@ -131,25 +131,25 @@ function AdminEquipmentInventoryPage() {
               return (
                 <div key={item.type} className="equipment-card">
                   <div
-                    className={`flex h-full flex-col rounded-2xl border p-4 transition motion-safe:hover:-translate-y-0.5 ${
+                    className={`flex h-full flex-col rounded-md border p-4 transition-colors ${
                       isAvailable
                         ? isEditing
-                          ? "border-[#1B4332] bg-white ring-2 ring-[#1B4332]/20"
-                          : "border-[#E2E0D8] bg-white"
+                          ? "border-brand bg-surface ring-2 ring-brand/20"
+                          : "border-hairline bg-surface"
                         : isEditing
-                          ? "border-[#B91C1C] bg-[#FEE2E2]/45 ring-2 ring-[#B91C1C]/20"
-                          : "border-[#FCA5A5] bg-[#FEE2E2]/45"
+                          ? "border-status-alert bg-alert-soft/45 ring-2 ring-status-alert/20"
+                          : "border-status-alert/35 bg-alert-soft/45"
                     }`}
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <span className="rounded bg-[#F7F6F2] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#525866]">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <span className="text-xs text-secondary-text">
                         {item.type}
                       </span>
                       <span
-                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                        className={`inline-flex items-center gap-1 text-xs font-semibold ${
                           isAvailable
-                            ? "bg-[#DCFCE7] text-[#15803D]"
-                            : "bg-[#FEE2E2] text-[#B91C1C]"
+                            ? "text-status-active"
+                            : "text-status-alert"
                         }`}
                       >
                         {isAvailable ? (
@@ -161,25 +161,25 @@ function AdminEquipmentInventoryPage() {
                       </span>
                     </div>
 
-                    <h2 className="mt-2.5 text-sm font-bold text-[#14181F]">
+                    <h2 className="mt-2 text-base font-semibold text-ink">
                       {item.label}
                     </h2>
-                    <div className="mt-1 text-[11px] text-[#525866]">
+                    <div className="mt-1 text-xs text-secondary-text">
                       {item.zone || "Zone not set"} •{" "}
-                      <span className="font-mono tabular-nums">
+                      <span className="tabular-nums">
                         {item.units_operational}/{item.units_total} units
                       </span>
                     </div>
-                    <p className="mt-2 flex-1 text-[11px] leading-snug text-[#525866]">
-                      {item.maintenance_note || "No maintenance note recorded."}
+                    <p className="mt-2 flex-1 text-[13px] leading-snug text-secondary-text">
+                      {item.maintenance_note || "No maintenance notes."}
                     </p>
 
-                    <div className="mt-3 flex flex-col gap-2">
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-hairline pt-3">
                       <button
                         type="button"
                         aria-label={`Edit ${item.label}`}
                         onClick={() => handleCardEdit(item.id)}
-                        className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#1B4332]/25 bg-[#E8F1EC] px-3 py-2 text-xs font-semibold text-[#1B4332] transition hover:bg-[#1B4332] hover:text-white motion-safe:hover:-translate-y-px motion-safe:active:scale-[.97]"
+                        className="inline-flex min-h-9 items-center gap-1.5 text-sm font-semibold text-brand underline-offset-4 hover:underline"
                       >
                         <Pencil className="h-3.5 w-3.5" />
                         <span>Edit</span>
@@ -187,17 +187,17 @@ function AdminEquipmentInventoryPage() {
                       <button
                         type="button"
                         onClick={() => toggleEquipmentStatus(item.type)}
-                        className={`flex w-full items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition motion-safe:hover:-translate-y-px motion-safe:active:scale-[.97] ${
+                        className={`inline-flex min-h-9 items-center gap-1.5 rounded border px-2 text-xs font-semibold transition-colors ${
                           isAvailable
-                            ? "border-[#E2E0D8] bg-[#F7F6F2] text-[#14181F] hover:border-[#FCA5A5] hover:bg-[#FEE2E2] hover:text-[#B91C1C]"
-                            : "border-[#86EFAC] bg-[#15803D] text-white hover:bg-[#166534]"
+                            ? "border-hairline bg-canvas text-ink hover:border-status-alert/35 hover:bg-alert-soft hover:text-status-alert"
+                            : "border-brand/25 bg-status-active text-white hover:bg-brand"
                         }`}
                       >
                         <Wrench className="h-3.5 w-3.5" />
                         <span>
                           {isAvailable
-                            ? "Mark Out of Service"
-                            : "Restore to Available"}
+                            ? "Mark out of service"
+                            : "Restore service"}
                         </span>
                       </button>
                     </div>

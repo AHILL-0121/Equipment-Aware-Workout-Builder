@@ -1,5 +1,6 @@
 "use client";
 import { workspacePage } from "@/components/layout/AppShell";
+import { adherenceLabel } from "@/lib/schemas";
 
 import { useState } from "react";
 import { MyProfileForm } from "@/components/MyProfileForm";
@@ -9,14 +10,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { AnimatePresence, motion } from "motion/react";
 import {
   AlertTriangle,
-  Calendar,
   Check,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
   Clock,
   Dumbbell,
-  Flame,
   Lock,
   RefreshCw,
   ShieldCheck,
@@ -152,73 +151,53 @@ function Portal() {
   return (
     <>
       <div className="space-y-6">
-        <section className="overflow-hidden rounded-2xl border border-[#E2E0D8] bg-white">
-          <div className="bg-[#14181F] bg-athletic-grid p-4 sm:p-6 text-white">
-            <div className="flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
-              <div className="flex items-start gap-4 sm:items-center">
-                <PersonaAvatar
-                  src={getProfileImage("trainee", activeTrainee.gender)}
-                  alt={`${activeTrainee.name} (${activeTrainee.gender}) trainee profile`}
-                  initials={activeTrainee.initials}
-                  fallbackTag="TRAINEE"
-                  size="banner"
-                  accent="emerald"
-                />
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-full bg-[#1B4332] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#86EFAC]">
-                      ID: {activeTrainee.trainee_id}
-                    </span>
-                    <span className="rounded-full bg-white/10 px-2 py-0.5 font-mono text-[10px] uppercase text-[#E2E8F0]">
-                      {GENDER_LABELS[activeTrainee.gender]}
-                    </span>
-                    <span className="text-xs text-[#9CA3AF]">
-                      Coach: {trainer?.name ?? "Unassigned"}
-                    </span>
-                  </div>
-                  <h1 className="mt-1.5 text-xl font-bold tracking-tight text-white sm:text-2xl">
-                    {activeTrainee.name}
-                  </h1>
-                  <p className="mt-1 text-xs text-[#CBD5E1]">
-                    {EXPERIENCE_LABELS[activeTrainee.experience_level]} •{" "}
-                    {GOAL_LABELS[activeTrainee.goals]}
-                  </p>
+        <section className="border-b border-hairline">
+          <div className="profile-header">
+            <div className="flex items-center gap-4">
+              <PersonaAvatar
+                src={getProfileImage("trainee", activeTrainee.gender)}
+                alt={`${activeTrainee.name} profile`}
+                initials={activeTrainee.initials}
+                fallbackTag="TRAINEE"
+                size="banner"
+                accent="emerald"
+              />
+              <div>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-secondary-text">
+                  <span className="eyebrow">ID: {activeTrainee.trainee_id}</span>
+                  <span>{GENDER_LABELS[activeTrainee.gender]}</span>
+                  <span>Coach: {trainer?.name ?? "Unassigned"}</span>
                 </div>
+                <h1 className="page-title my-1">{activeTrainee.name}</h1>
+                <p className="text-sm text-secondary-text">
+                  {EXPERIENCE_LABELS[activeTrainee.experience_level]} ·{" "}
+                  {GOAL_LABELS[activeTrainee.goals]}
+                </p>
               </div>
-
-              <div className="grid grid-cols-3 gap-3">
-                <div className="rounded-xl border border-white/10 bg-[#1D232D] px-4 py-3">
-                  <div className="text-[11px] text-[#9CA3AF]">Adherence</div>
-                  <div className="mt-1 text-xl font-bold tabular-nums text-[#86EFAC]">
-                    {activeTrainee.adherence_rate}%
-                  </div>
-                </div>
-                <div className="rounded-xl border border-white/10 bg-[#1D232D] px-4 py-3">
-                  <div className="text-[11px] text-[#9CA3AF]">Streak</div>
-                  <div className="mt-1 flex items-center gap-1 text-xl font-bold tabular-nums text-white">
-                    <Flame className="h-4 w-4 text-[#D97706]" />
-                    {activeTrainee.streak_days}d
-                  </div>
-                </div>
-                <div className="rounded-xl border border-white/10 bg-[#1D232D] px-4 py-3">
-                  <div className="text-[11px] text-[#9CA3AF]">Days / wk</div>
-                  <div className="mt-1 flex items-center gap-1 text-xl font-bold tabular-nums text-white">
-                    <Calendar className="h-4 w-4 text-[#86EFAC]" />
-                    {activeTrainee.days_per_week}
-                  </div>
-                </div>
+            </div>
+            <div className="profile-stats shrink-0">
+              <div>
+                Adherence
+                <strong>{adherenceLabel(activeTrainee.adherence_rate)}</strong>
+              </div>
+              <div>
+                Streak
+                <strong>{activeTrainee.streak_days}d</strong>
+              </div>
+              <div>
+                Days / wk
+                <strong>{activeTrainee.days_per_week}</strong>
               </div>
             </div>
           </div>
-
           <details>
-            <summary className="px-6 py-4 text-sm font-bold text-brand">
+            <summary className="py-3 text-sm font-semibold text-brand">
               Screening and available equipment
             </summary>
-            <div className="grid grid-cols-1 gap-5 p-6 lg:grid-cols-2">
+            <div className="grid grid-cols-1 gap-5 pb-5 lg:grid-cols-2">
               <div>
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#525866]">
-                  <ShieldCheck className="h-4 w-4 text-[#15803D]" />
+                <div className="flex items-center gap-2 text-xs font-bold text-secondary-text">
+                  <ShieldCheck className="h-4 w-4 text-status-active" />
                   <span>
                     Restrictions (
                     {activeTrainee.restriction_data_confirmed
@@ -232,14 +211,14 @@ function Portal() {
                     activeTrainee.restrictions.map((r) => (
                       <span
                         key={r}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-[#FCA5A5] bg-[#FEE2E2] px-3 py-1 text-xs font-semibold text-[#B91C1C]"
+                        className="inline-flex items-center gap-1.5 rounded border border-status-alert/35 bg-alert-soft px-3 py-1 text-xs font-semibold text-status-alert"
                       >
                         <AlertTriangle className="h-3.5 w-3.5" />
                         {RESTRICTION_LABELS[r]}
                       </span>
                     ))
                   ) : (
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DCFCE7] px-3 py-1 text-xs font-semibold text-[#15803D]">
+                    <span className="inline-flex items-center gap-1.5 rounded bg-surface-muted px-3 py-1 text-xs font-semibold text-status-active">
                       <CheckCircle2 className="h-3.5 w-3.5" />
                       {activeTrainee.restriction_data_confirmed
                         ? "No restrictions reported"
@@ -250,15 +229,15 @@ function Portal() {
               </div>
 
               <div>
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#525866]">
-                  <Dumbbell className="h-4 w-4 text-[#1B4332]" />
+                <div className="flex items-center gap-2 text-xs font-bold text-secondary-text">
+                  <Dumbbell className="h-4 w-4 text-brand" />
                   <span>Available equipment</span>
                 </div>
                 <div className="mt-2.5 flex flex-wrap gap-2">
                   {activeTrainee.available_equipment.map((eq) => (
                     <span
                       key={eq}
-                      className="inline-flex items-center rounded-full border border-[#E2E0D8] bg-[#F7F6F2] px-3 py-1 text-xs font-semibold text-[#14181F]"
+                      className="inline-flex items-center rounded border border-hairline bg-canvas px-3 py-1 text-xs font-semibold text-ink"
                     >
                       {EQUIPMENT_LABELS[eq]}
                     </span>
@@ -273,7 +252,7 @@ function Portal() {
         {/* Active Approved Plan & Daily Session Logger */}
         {visiblePlan && currentDay ? (
           <>
-            <section className="panel p-4 sm:p-6">
+            <section className="panel px-2 py-4 min-[375px]:p-4 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-lg font-bold tracking-tight">Your week</h2>
                 <Link
@@ -285,14 +264,14 @@ function Portal() {
               </div>
               <p className="mt-1 text-sm text-secondary-text">
                 {todayLog?.status === "Completed"
-                  ? "Today’s session is complete. Nice work!"
+                  ? "Today’s session is complete."
                   : todayLog
-                    ? "One missed session is okay. Pick up at your next workout."
+                    ? "Today’s session is marked as missed."
                     : todayDay
                       ? "Today · " + todayDay.day_label
-                      : "Today is a rest day. Take time to recover."}
+                      : "Today is a rest day."}
               </p>
-              <div className="mt-4 grid grid-cols-7 gap-1 sm:gap-2">
+              <div className="mt-4 grid grid-cols-7 gap-0.5 sm:gap-2">
                 {week.map((item, i) => {
                   const status = sessionLogs.find(
                     (l) => l.date === item.date,
@@ -308,15 +287,15 @@ function Portal() {
                       disabled={!item.day}
                       onClick={() => item.day && handleSelectDay(item.day)}
                       className={
-                        "rounded-xl py-3 text-[10px] font-semibold sm:text-xs " +
+                        "rounded py-2 text-[10px] font-medium min-[375px]:text-[11px] sm:text-sm " +
                         (item.date === today
                           ? "bg-brand text-white"
                           : status === "Completed"
-                            ? "bg-green-50 text-green-800"
+                            ? "bg-surface-muted text-brand"
                             : status === "Missed"
-                              ? "bg-amber-50 text-amber-800"
+                              ? "bg-draft-soft text-status-draft"
                               : item.day
-                                ? "bg-[#e8f1ec] text-brand hover:bg-green-100"
+                                ? "bg-brand/10 text-brand hover:bg-brand/20"
                                 : "bg-canvas text-secondary-text")
                       }
                     >
@@ -333,18 +312,18 @@ function Portal() {
                 })}
               </div>
             </section>
-            <section className="rounded-2xl border border-[#E2E0D8] bg-white p-5 sm:p-6">
+            <section className="panel p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#15803D]">
-                    Trainer-Approved Plan ({visiblePlan.source})
+                  <span className="text-xs font-semibold text-status-active">
+                    Trainer-approved plan ({visiblePlan.source})
                   </span>
-                  <h2 className="mt-1 text-lg font-bold tracking-tight text-[#14181F]">
+                  <h2 className="mt-1 text-lg font-bold tracking-tight text-ink">
                     {currentDay.day_label}
                   </h2>
-                  <p className="mt-0.5 text-xs text-[#525866]">
+                  <p className="mt-0.5 text-xs text-secondary-text">
                     Signed off by{" "}
-                    <strong className="text-[#14181F]">
+                    <strong className="text-ink">
                       {visiblePlan.approved_by}
                     </strong>{" "}
                   </p>
@@ -358,7 +337,7 @@ function Portal() {
 
               {/* Day Tabs + Progress Fill */}
               <div className="mt-5 space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E0D8] pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-3">
                   <div className="flex flex-wrap gap-1">
                     {visiblePlan.days.map((day) => {
                       const active = day.day_number === currentDay.day_number;
@@ -368,10 +347,10 @@ function Portal() {
                           type="button"
                           aria-pressed={active}
                           onClick={() => handleSelectDay(day.day_number)}
-                          className={`relative rounded-lg px-3.5 py-2 text-xs font-bold transition-colors ${
+                          className={`relative rounded-md px-3.5 py-2 text-xs font-bold transition-colors ${
                             active
                               ? "text-white"
-                              : "text-[#525866] hover:bg-[#F7F6F2] hover:text-[#14181F]"
+                              : "text-secondary-text hover:bg-canvas hover:text-ink"
                           }`}
                         >
                           {active ? (
@@ -381,7 +360,7 @@ function Portal() {
                                 duration: 0.2,
                                 ease: ATHLETIC_EASE,
                               }}
-                              className="absolute inset-0 rounded-lg bg-[#1B4332]"
+                              className="absolute inset-0 rounded-md bg-brand"
                             />
                           ) : null}
                           <span className="relative z-10">{day.day_label}</span>
@@ -390,12 +369,12 @@ function Portal() {
                     })}
                   </div>
 
-                  <div className="flex items-center gap-2 text-xs text-[#525866]">
-                    <Clock className="h-3.5 w-3.5 text-[#1B4332]" />
-                    <span className="font-semibold text-[#14181F]">
+                  <div className="flex items-center gap-2 text-xs text-secondary-text">
+                    <Clock className="h-3.5 w-3.5 text-brand" />
+                    <span className="font-semibold text-ink">
                       {currentDay.focus}
                     </span>
-                    <span className="font-mono tabular-nums">
+                    <span className="tabular-nums">
                       (~{currentDay.estimated_minutes} min)
                     </span>
                   </div>
@@ -403,18 +382,18 @@ function Portal() {
 
                 <div>
                   <div className="flex items-center justify-between text-xs font-semibold">
-                    <span className="text-[#525866]">Session Completion</span>
-                    <span className="font-mono tabular-nums text-[#1B4332]">
+                    <span className="text-secondary-text">Session completion</span>
+                    <span className="tabular-nums text-brand">
                       {completedCount} / {totalExercises} exercises (
                       {progressPct}%)
                     </span>
                   </div>
-                  <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-[#E2E0D8]">
+                  <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-hairline">
                     <motion.div
                       initial={{ width: 0 }}
                       animate={{ width: `${progressPct}%` }}
                       transition={{ duration: 0.22, ease: ATHLETIC_EASE }}
-                      className="h-full rounded-full bg-[#15803D]"
+                      className="h-full rounded-full bg-status-active"
                     />
                   </div>
                 </div>
@@ -437,42 +416,40 @@ function Portal() {
                     return (
                       <StaggerItem
                         key={ex.id}
-                        className={`rounded-2xl border p-4 transition-colors ${
+                        className={`rounded-md border p-4 transition-colors ${
                           checked
-                            ? "border-[#86EFAC] bg-[#DCFCE7]/35"
-                            : "border-[#E2E0D8] bg-white"
+                            ? "border-brand/25 bg-surface-muted/35"
+                            : "border-hairline bg-surface"
                         }`}
                       >
                         <div className="flex items-start gap-3.5">
-                          <motion.button
+                          <button
                             type="button"
-                            whileHover={{ scale: 1.06 }}
-                            whileTap={{ scale: 0.92 }}
                             aria-pressed={checked}
                             disabled={!canLog}
                             onClick={() => toggleExercise(ex.id)}
                             aria-label={`Mark ${ex.name} complete`}
-                            className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border transition-colors ${
+                            className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md border transition-colors ${
                               checked
-                                ? "border-[#15803D] bg-[#15803D] text-white"
-                                : "border-[#C9C5B9] bg-[#F7F6F2] text-transparent hover:border-[#1B4332]"
+                                ? "border-status-active bg-status-active text-white"
+                                : "border-hairline bg-canvas text-transparent hover:border-brand"
                             }`}
                           >
                             <Check className="h-4 w-4" />
-                          </motion.button>
+                          </button>
 
                           <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <h3
                                 className={`text-sm font-bold ${
                                   checked
-                                    ? "text-[#15803D] line-through"
-                                    : "text-[#14181F]"
+                                    ? "text-status-active line-through"
+                                    : "text-ink"
                                 }`}
                               >
                                 {ex.name}
                               </h3>
-                              <span className="inline-flex items-center gap-1 rounded-full bg-[#E8F1EC] px-2.5 py-0.5 text-[11px] font-semibold text-[#1B4332]">
+                              <span className="inline-flex items-center gap-1 text-xs font-semibold text-brand">
                                 <ShieldCheck className="h-3 w-3" />
                                 {ex.safety_tag === "verified_safe"
                                   ? "Catalogue verified"
@@ -480,7 +457,7 @@ function Portal() {
                               </span>
                             </div>
 
-                            <div className="mt-1.5 flex flex-wrap items-center gap-3 font-mono text-xs tabular-nums text-[#525866]">
+                            <div className="mt-1.5 flex flex-wrap items-center gap-3 text-[13px] tabular-nums text-secondary-text">
                               <span>{ex.sets} sets</span>
                               <span>•</span>
                               <span>{ex.reps} reps</span>
@@ -492,10 +469,10 @@ function Portal() {
 
                             <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
                               <span
-                                className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-[11px] ${
+                                className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs ${
                                   equipmentOut
-                                    ? "border-[#FCA5A5] bg-[#FEE2E2] text-[#B91C1C]"
-                                    : "border-[#E2E0D8] bg-[#F7F6F2] text-[#14181F]"
+                                    ? "border-status-alert/35 bg-alert-soft text-status-alert"
+                                    : "border-hairline bg-canvas text-ink"
                                 }`}
                               >
                                 <Dumbbell className="h-3 w-3" />
@@ -510,7 +487,7 @@ function Portal() {
                                 onClick={() =>
                                   setExpandedAltId(altExpanded ? null : ex.id)
                                 }
-                                className="inline-flex items-center gap-1 text-xs font-semibold text-[#1B4332] hover:underline"
+                                className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline"
                               >
                                 <RefreshCw className="h-3 w-3" />
                                 <span>Alternative review</span>
@@ -534,14 +511,14 @@ function Portal() {
                                   }}
                                   className="mt-3 overflow-hidden"
                                 >
-                                  <div className="rounded-xl border border-[#E2E0D8] bg-[#F7F6F2] p-3 text-xs">
-                                    <div className="font-semibold text-[#14181F]">
+                                  <div className="rounded-md border border-hairline bg-canvas p-3 text-xs">
+                                    <div className="font-semibold text-ink">
                                       Station unavailable?{" "}
-                                      <span className="text-[#1B4332]">
+                                      <span className="text-brand">
                                         {ex.safe_alternative_name}
                                       </span>
                                     </div>
-                                    <div className="mt-1 text-[#525866]">
+                                    <div className="mt-1 text-secondary-text">
                                       Station:{" "}
                                       <span className="font-mono">
                                         {
@@ -568,35 +545,34 @@ function Portal() {
               <aside className="lg:col-span-5">
                 <form
                   onSubmit={handleSubmit(onCompleteSession)}
-                  className="rounded-2xl border border-[#E2E0D8] bg-white p-5 sm:p-6"
+                  className="panel p-5 sm:p-6"
                 >
-                  <h3 className="text-base font-bold text-[#14181F]">
-                    Session Sign-Off &amp; Feedback
+                  <h3 className="text-base font-bold text-ink">
+                    Log your session
                   </h3>
-                  <p className="mt-1 text-xs text-[#525866]">
-                    Log completion and notify Coach {trainer?.name} of any joint
-                    discomfort or station swaps.
+                  <p className="mt-1 text-sm text-secondary-text">
+                    Tell Coach {trainer?.name} about any joint discomfort or equipment changes.
                   </p>
 
                   <div className="mt-4 space-y-3.5">
                     <div>
                       <label
                         htmlFor="fb-difficulty"
-                        className="block text-xs font-semibold text-[#14181F]"
+                        className="block text-sm font-semibold text-ink"
                       >
-                        Session Load Rating
+                        How hard was the session?
                       </label>
                       <select
                         id="fb-difficulty"
                         {...register("difficulty_rating")}
-                        className="mt-1 w-full rounded-xl border border-[#E2E0D8] bg-[#F7F6F2]/70 px-3 py-2 text-xs font-medium text-[#14181F] outline-none focus:border-[#1B4332]"
+                        className="field mt-1"
                       >
                         <option value="too_easy">
-                          Too Easy (Ready to Progress)
+                          Too easy (ready to progress)
                         </option>
-                        <option value="optimal">Optimal Target Load</option>
+                        <option value="optimal">On target</option>
                         <option value="too_taxing">
-                          Too Taxing (High Fatigue)
+                          Too hard (high fatigue)
                         </option>
                       </select>
                     </div>
@@ -604,21 +580,21 @@ function Portal() {
                     <div>
                       <label
                         htmlFor="fb-discomfort"
-                        className="block text-xs font-semibold text-[#14181F]"
+                        className="block text-sm font-semibold text-ink"
                       >
-                        Joint Discomfort Check
+                        Joint discomfort
                       </label>
                       <select
                         id="fb-discomfort"
                         {...register("joint_discomfort")}
-                        className="mt-1 w-full rounded-xl border border-[#E2E0D8] bg-[#F7F6F2]/70 px-3 py-2 text-xs font-medium text-[#14181F] outline-none focus:border-[#1B4332]"
+                        className="field mt-1"
                       >
-                        <option value="none">None — Pain-Free</option>
+                        <option value="none">None (pain-free)</option>
                         <option value="mild_awareness">
-                          Mild Joint Awareness
+                          Mild joint awareness
                         </option>
                         <option value="discomfort_reported">
-                          Discomfort Reported (Flag Coach)
+                          Discomfort (notify coach)
                         </option>
                       </select>
                     </div>
@@ -626,35 +602,35 @@ function Portal() {
                     <div>
                       <label
                         htmlFor="fb-category"
-                        className="block text-xs font-semibold text-[#14181F]"
+                        className="block text-sm font-semibold text-ink"
                       >
-                        Execution Summary
+                        How did the session go?
                       </label>
                       <select
                         id="fb-category"
                         {...register("note_category")}
-                        className="mt-1 w-full rounded-xl border border-[#E2E0D8] bg-[#F7F6F2]/70 px-3 py-2 text-xs font-medium text-[#14181F] outline-none focus:border-[#1B4332]"
+                        className="field mt-1"
                       >
                         <option value="completed_as_prescribed">
-                          Completed as Prescribed
+                          Completed as planned
                         </option>
                         <option value="equipment_busy_substituted">
-                          Used an alternative (Station Busy)
+                          Used an alternative (station busy)
                         </option>
                         <option value="fatigue_modified">
-                          Modified Sets/Reps for Fatigue
+                          Adjusted sets or reps due to fatigue
                         </option>
                         <option value="joint_pain_flag">
-                          Stopped Movement Early (Joint Flag)
+                          Stopped early due to joint discomfort
                         </option>
                       </select>
                     </div>
 
-                    <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-[#E2E0D8] bg-[#F7F6F2] px-3 py-2.5 text-xs font-medium text-[#14181F]">
+                    <label className="flex cursor-pointer items-center gap-2.5 rounded-md border border-hairline bg-canvas px-3 py-2.5 text-xs font-medium text-ink">
                       <input
                         type="checkbox"
                         {...register("request_alternative")}
-                        className="h-4 w-4 rounded accent-[#1B4332]"
+                        className="h-4 w-4 rounded accent-brand"
                       />
                       <span>Request an alternative for next week</span>
                     </label>
@@ -673,11 +649,11 @@ function Portal() {
                               " to log today’s session."
                             : "You can preview workouts on your rest day."}
                   </p>
-                  <div className="mt-5 flex flex-col gap-2.5 sm:flex-row">
+                  <div className="mt-5 flex flex-wrap gap-2.5">
                     <TactileButton
                       type="submit"
                       disabled={!canLog || completedCount !== totalExercises}
-                      className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-[#1B4332] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#143326]"
+                      className="flex-1 inline-flex items-center justify-center gap-2 rounded-md bg-brand px-4 py-2.5 text-xs font-bold text-white hover:bg-brand-hover"
                     >
                       <CheckCircle2 className="h-4 w-4" />
                       <span>{logging ? "Saving…" : "Complete session"}</span>
@@ -687,7 +663,7 @@ function Portal() {
                       type="button"
                       disabled={!canLog}
                       onClick={onMarkMissed}
-                      className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#FCA5A5] bg-[#FEE2E2] px-3.5 py-2.5 text-xs font-bold text-[#B91C1C] hover:bg-[#FECACA]"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-md border border-status-alert/35 bg-alert-soft px-3.5 py-2.5 text-xs font-bold text-status-alert hover:bg-status-alert/20"
                     >
                       <XCircle className="h-4 w-4" />
                       <span>Mark Missed</span>
@@ -700,17 +676,17 @@ function Portal() {
                         initial={{ opacity: 0, y: 6 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0 }}
-                        className={`mt-4 flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-xs font-semibold ${
+                        className={`mt-4 flex items-center justify-between rounded-md border px-3.5 py-2.5 text-xs font-semibold ${
                           loggedStatus === "Completed"
-                            ? "border-[#86EFAC] bg-[#DCFCE7] text-[#15803D]"
-                            : "border-[#FCA5A5] bg-[#FEE2E2] text-[#B91C1C]"
+                            ? "border-brand/25 bg-surface-muted text-status-active"
+                            : "border-status-alert/35 bg-alert-soft text-status-alert"
                         }`}
                       >
                         <span>
                           {currentDay.day_label} logged as {loggedStatus}.
                         </span>
                         <Link href="/trainee/progress" className="underline">
-                          My Progress
+                          My progress
                         </Link>
                       </motion.div>
                     ) : null}
@@ -720,17 +696,17 @@ function Portal() {
             </div>
           </>
         ) : (
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#C9C5B9] bg-white px-6 py-12 text-center">
-            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#FEF3C7] text-[#D97706]">
+          <div className="flex flex-col items-center justify-center rounded-md border border-dashed border-hairline bg-surface px-6 py-12 text-center">
+            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-draft-soft text-status-draft">
               <Lock className="h-5 w-5" />
             </div>
-            <h2 className="mt-3 text-base font-bold text-[#14181F]">
-              {pauseReason ?? "Your next plan is on the way"}
+            <h2 className="mt-3 text-base font-bold text-ink">
+              {pauseReason ?? "No active workout plan"}
             </h2>
-            <p className="mt-1 max-w-md text-xs leading-relaxed text-[#525866]">
+            <p className="mt-1 max-w-md text-xs leading-relaxed text-secondary-text">
               {trainer
                 ? "Your coach will review your restrictions before publishing a workout plan."
-                : "No trainer assigned yet. Contact the administrator to request a trainer."}
+                : "Ask your gym admin to assign a trainer."}
             </p>
           </div>
         )}

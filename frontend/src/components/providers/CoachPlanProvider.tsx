@@ -43,6 +43,8 @@ interface User {
   email: string | null;
 }
 interface Dashboard {
+  adherence_pct: number | null;
+  pending_feedback: number;
   accountCounts?: {
     trainers: number;
     trainees: number;
@@ -65,6 +67,8 @@ interface Dashboard {
   pauseReason: string | null;
 }
 const empty: Dashboard = {
+  adherence_pct: null,
+  pending_feedback: 0,
   trainers: [],
   trainees: [],
   activePlans: {},
@@ -109,7 +113,7 @@ function useWorkspace() {
         (currentUser!.role === "admin"
           ? "?summary=true"
           : currentUser!.role === "trainer"
-            ? "?include_catalogue=false"
+            ? "?include_catalogue=false&compact=true"
             : "");
       return {
         ...empty,
@@ -176,6 +180,9 @@ function useWorkspace() {
   async function refresh(scope?: string) {
     await Promise.all([
       client.invalidateQueries({ queryKey: ["dashboard"] }),
+      ...(currentUser?.role === "trainer"
+        ? [client.invalidateQueries({ queryKey: ["trainer-progress", currentUser.userId] })]
+        : []),
       ...(scope ? [client.invalidateQueries({ queryKey: [scope] })] : []),
     ]);
   }

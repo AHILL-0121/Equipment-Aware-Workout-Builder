@@ -263,7 +263,7 @@ export interface TraineeProfile extends TraineeConstraintPayload {
   initials: string;
   role: "trainee";
   assigned_trainer_id: string | null;
-  adherence_rate: number;
+  adherence_rate: number | null;
   streak_days: number;
   last_session_date: string | null;
 }
@@ -341,5 +341,10 @@ export interface WeeklyAdherencePoint {
   scheduled: number;
   completed: number;
   missed: number;
-  adherence_pct: number;
+  upcoming: number;
+  adherence_pct: number | null;
+}
+
+export function adherenceLabel(value: number | null) {
+  return value === null ? "N/A" : value + "%";
 }

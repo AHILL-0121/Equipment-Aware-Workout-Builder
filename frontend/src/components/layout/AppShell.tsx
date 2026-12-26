@@ -34,6 +34,7 @@ import { getProfileImage } from "@/lib/media";
 import type { UserRole } from "@/lib/schemas";
 import { MotionConfig } from "motion/react";
 import { useIsFetching, useQueryClient } from "@tanstack/react-query";
+import { progressOptions } from "@/lib/trainerProgress";
 import {
   rosterOptions,
   exerciseOptions,
@@ -68,15 +69,22 @@ function Pending() {
 }
 const Navigation = memo(function Navigation({
   role,
+  userId,
   path,
   close,
 }: {
   role: UserRole;
+  userId: string;
   path: string;
   close?: () => void;
 }) {
   const client = useQueryClient();
   const prefetch = (href: string) => {
+    if (path === href) return;
+    if (href === "/trainer/progress") {
+      void client.prefetchQuery(progressOptions(userId));
+      return;
+    }
     if (href === "/admin/users") {
       void client.prefetchQuery(rosterOptions());
     } else if (href === "/admin/exercises" || href === "/trainer/catalog")
@@ -123,12 +131,12 @@ export function workspacePage(
           <div className="h-10 w-60 animate-pulse rounded-lg bg-black/5" />
           <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="panel h-36 animate-pulse" />
+              <div key={i} className="h-24 animate-pulse rounded-md bg-surface-muted" />
             ))}
           </div>
           <div className="grid gap-5 xl:grid-cols-2">
-            <div className="panel h-64 animate-pulse" />
-            <div className="panel h-64 animate-pulse" />
+            <div className="h-64 animate-pulse rounded-md bg-surface-muted" />
+            <div className="h-64 animate-pulse rounded-md bg-surface-muted" />
           </div>
         </div>
       );
@@ -188,7 +196,7 @@ export function AppShell({
     return (
       <div className="grid min-h-screen place-items-center p-6">
         <div className="panel p-8">
-          <h1>Workspace unavailable</h1>
+          <h1 className="page-title">Workspace unavailable</h1>
           <p className="my-4">{loadError.message}</p>
           <button className="btn" onClick={() => void retryLoad()}>
             Try again
@@ -211,18 +219,19 @@ export function AppShell({
     else setLeaving(false);
   };
   const sidebar = (mobile = false) => (
-    <div className="flex min-h-full flex-col bg-ink px-4 py-6 text-white">
+    <div className="flex min-h-full flex-col bg-brand px-4 py-6 text-canvas">
       <div className="flex items-center justify-between px-3">
         <Link
           href={"/" + role}
-          className="flex items-center gap-2.5 text-[22px] font-extrabold tracking-tight"
+          className="flex items-center gap-2.5 font-display text-2xl font-bold tracking-tight"
           onNavigate={() => drawer.current?.close()}
         >
-          <Dumbbell className="size-8 text-[#94d9ae]" strokeWidth={2.5} />
+          <Dumbbell size={30} strokeWidth={2.3} />
           CoachPlan
         </Link>
         {mobile && (
           <button
+            className="grid size-10 place-items-center"
             aria-label="Close navigation"
             onClick={() => drawer.current?.close()}
           >
@@ -230,12 +239,13 @@ export function AppShell({
           </button>
         )}
       </div>
-      <p className="eyebrow mb-4 mt-12 px-3 !text-[#98a6b5]">
+      <p className="mt-6 mb-3 border-t border-white/20 px-3 pt-6 text-sm font-medium text-surface-muted">
         {names[role]} portal
       </p>
       <Navigation
         path={path}
         role={role}
+        userId={currentUser.userId}
         close={mobile ? () => drawer.current?.close() : undefined}
       />
       <div className="mt-auto pt-12">
@@ -255,7 +265,7 @@ export function AppShell({
           />
           <div className="min-w-0">
             <p className="truncate text-sm font-bold">{currentUser.userName}</p>
-            <p className="truncate text-xs text-slate-400">{names[role]}</p>
+            <p className="truncate text-xs text-surface-muted">{names[role]}</p>
           </div>
         </div>
       </div>
@@ -268,7 +278,7 @@ export function AppShell({
       </aside>
       <dialog
         aria-label="Navigation"
-        className="m-0 h-dvh max-h-dvh w-[276px] bg-ink backdrop:bg-black/40"
+        className="m-0 h-dvh max-h-dvh w-[276px] bg-brand backdrop:bg-black/40"
         ref={drawer}
         onClick={(e) => {
           if (e.target === e.currentTarget) drawer.current?.close();
@@ -276,9 +286,9 @@ export function AppShell({
       >
         {sidebar(true)}
       </dialog>
-      <header className="sticky top-0 z-40 flex h-16 items-center justify-between gap-2 border-b border-hairline bg-white px-4 text-sm sm:px-7">
+      <header className="sticky top-0 z-40 flex h-16 items-center justify-between gap-2 border-b border-hairline bg-canvas px-3 text-sm sm:px-7 lg:px-8">
         <button
-          className="flex items-center gap-2 font-bold lg:hidden"
+          className="flex items-center min-h-11 gap-1 font-display text-base sm:gap-2 sm:text-lg font-bold tracking-tight lg:hidden"
           onClick={() => drawer.current?.showModal()}
           aria-label="Open navigation"
         >
@@ -290,8 +300,8 @@ export function AppShell({
           <ChevronRight size={14} />
           <b>{links[role].find(([href]) => path === href)?.[1]}</b>
         </div>
-        <div className="flex items-center gap-3">
-          <span className="hidden items-center gap-2 text-xs font-medium text-secondary-text md:flex">
+        <div className="flex items-center gap-1 sm:gap-3">
+          <span className="hidden items-center gap-2 text-sm font-medium text-secondary-text md:flex">
             <SyncDate today={today} />
           </span>
           <PasswordForm />
@@ -308,7 +318,7 @@ export function AppShell({
       </header>
       {lastSyncNotice && (
         <div
-          className="fixed bottom-5 right-4 z-[70] flex max-w-[90vw] items-center gap-3 rounded-xl bg-ink p-4 text-sm text-white shadow-lg"
+          className="fixed bottom-5 right-4 z-[70] flex max-w-[90vw] items-center gap-3 rounded-md bg-ink p-4 text-sm text-canvas"
           role={noticeError ? "alert" : "status"}
         >
           {noticeError ? (
@@ -322,7 +332,7 @@ export function AppShell({
           </button>
         </div>
       )}
-      <main className="workspace mx-auto min-w-0 max-w-[1440px] px-4 py-6 sm:px-7 lg:p-8">
+      <main className="workspace mx-auto min-w-0 max-w-[1440px] px-4 py-6 sm:px-7 lg:px-8 lg:py-7">
         <WorkspaceReady.Provider value={dashboardPending ? "loading" : "ready"}>
           <MotionConfig reducedMotion="user">{children}</MotionConfig>
         </WorkspaceReady.Provider>

@@ -16,7 +16,7 @@ from app.utils.dates import local_date
 router = APIRouter(tags=["Dashboards"])
 
 
-def dashboard(db, actor, *, include_catalogue=True):
+def dashboard(db, actor, *, include_catalogue=True, compact=False):
     query = (
         select(Trainee, Plan)
         .join(User, User.id == Trainee.user_id)
@@ -26,7 +26,7 @@ def dashboard(db, actor, *, include_catalogue=True):
             joinedload(Trainee.assigned_trainer)
             .joinedload(Trainer.user)
             .defer(User.password_hash)
-            if actor.role == "trainee"
+            if actor.role in ("trainer", "trainee")
             else joinedload(Trainee.assigned_trainer)
             .load_only(Trainer.trainer_id)
             .lazyload(Trainer.user),
@@ -55,7 +55,9 @@ def dashboard(db, actor, *, include_catalogue=True):
     )
     if actor.role == "trainer":
         coaches = coaches.where(Trainer.user_id == actor.id)
-    if actor.role == "trainee":
+    if actor.role == "trainer" and members:
+        trainers = [members[0].assigned_trainer]
+    elif actor.role == "trainee":
         trainers = [
             t.assigned_trainer
             for t in members
@@ -108,6 +110,12 @@ def dashboard(db, actor, *, include_catalogue=True):
                     )
     dates = calendar(db, members) if plans else {t.id: {} for t in members}
     summary = summarize(dates.values())
+    if compact:
+        summary["pending_feedback"] = sum(
+            bool(log["feedback"] and not log["trainer_reviewed"])
+            for log in summary.pop("sessionLogs")
+        )
+        summary.pop("weeklyAdherence")
     profiles = []
     for t in members:
         stats = summary if len(members) == 1 else summarize([dates[t.id]])
@@ -228,8 +236,8 @@ def admin(db: DB, actor: Admin, summary: bool = False):
 
 
 @router.get("/trainer/dashboard")
-def coach(db: DB, actor: Coach, include_catalogue: bool = True):
-    return dashboard(db, actor, include_catalogue=include_catalogue)
+def coach(db: DB, actor: Coach, include_catalogue: bool = True, compact: bool = False):
+    return dashboard(db, actor, include_catalogue=include_catalogue, compact=compact)
 
 
 @router.get("/trainee/dashboard")

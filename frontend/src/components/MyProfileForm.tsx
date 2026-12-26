@@ -11,8 +11,6 @@ import {
   RESTRICTION_LABELS,
 } from "@/lib/schemas";
 
-const field = "rounded-lg border border-[#E2E0D8] p-2";
-const button = "rounded-lg bg-[#1B4332] px-3 py-2 text-white font-semibold";
 export function PasswordForm() {
   const dialog = useRef<HTMLDialogElement>(null);
   const { mutate, role } = useCoachPlan();
@@ -20,14 +18,14 @@ export function PasswordForm() {
   return (
     <>
       <button
-        className={field + " min-h-10 text-xs font-semibold"}
+        className="btn-quiet px-2 text-xs sm:px-3 sm:text-sm"
         onClick={() => dialog.current?.showModal()}
       >
         Change password
       </button>
       <dialog
         ref={dialog}
-        className="m-auto rounded-2xl p-6 backdrop:bg-black/40"
+        className="m-auto w-[min(90vw,380px)] rounded-md bg-surface p-6 text-ink backdrop:bg-black/40"
         onClose={(e) => e.currentTarget.querySelector("form")?.reset()}
       >
         <form
@@ -46,9 +44,9 @@ export function PasswordForm() {
                 result.error ?? "Could not change password";
           }}
         >
-          <strong>Change password</strong>
+          <strong className="font-display text-xl">Change password</strong>
           <input
-            className={field}
+            className="field"
             type="password"
             required
             autoComplete="current-password"
@@ -57,7 +55,7 @@ export function PasswordForm() {
             placeholder="Current password"
           />
           <input
-            className={field}
+            className="field"
             type="password"
             required
             minLength={minimum}
@@ -67,8 +65,8 @@ export function PasswordForm() {
             aria-label="New password"
             placeholder={"New password (" + minimum + "+ characters)"}
           />
-          <output role="alert" className="text-red-800" />
-          <button className={button}>Save password</button>
+          <output role="alert" className="text-status-alert" />
+          <button className="btn">Save password</button>
           <button type="button" onClick={() => dialog.current?.close()}>
             Cancel
           </button>
@@ -81,8 +79,8 @@ export function PasswordForm() {
 export function MyProfileForm() {
   const { activeTrainee: t, mutate } = useCoachPlan();
   return (
-    <details className="rounded-xl border border-[#E2E0D8] bg-white p-4 text-xs">
-      <summary className="cursor-pointer font-semibold text-[#1B4332]">
+    <details className="panel p-4 text-sm">
+      <summary className="cursor-pointer font-semibold text-brand">
         Edit training profile
       </summary>
       <form
@@ -103,7 +101,7 @@ export function MyProfileForm() {
         <label>
           Experience{" "}
           <select
-            className={field}
+            className="field"
             name="level"
             defaultValue={t.experience_level}
           >
@@ -114,7 +112,7 @@ export function MyProfileForm() {
         </label>
         <label>
           Goal{" "}
-          <select className={field} name="goal" defaultValue={t.goals}>
+          <select className="field" name="goal" defaultValue={t.goals}>
             {GOALS.map((g) => (
               <option key={g}>{g}</option>
             ))}
@@ -123,7 +121,7 @@ export function MyProfileForm() {
         <label>
           Days per week{" "}
           <input
-            className={field}
+            className="field"
             name="days"
             defaultValue={t.days_per_week}
             required
@@ -170,7 +168,7 @@ export function MyProfileForm() {
             I confirm my restriction information
           </label>
           <p>Changes pause your current plan until your trainer reviews it.</p>
-          <button className={button}>Save profile</button>
+          <button className="btn">Save profile</button>
         </div>
       </form>
     </details>
