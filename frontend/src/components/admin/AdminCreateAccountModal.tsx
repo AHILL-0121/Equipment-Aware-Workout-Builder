@@ -152,7 +152,7 @@ export function AdminCreateAccountModal({
       "PATCH",
       patch,
       passcode
-        ? "Password reset. Previous sessions have been signed out."
+        ? "Temporary password set. Sign-in requires a new password."
         : "Account updated",
     );
   }
@@ -218,6 +218,10 @@ export function AdminCreateAccountModal({
                       ? "Edit " + targetRole + " account"
                       : "Create account"}
                   </h2>
+                  <p className="mt-1 text-xs text-secondary-text">
+                    {account ? "User ID " + account.user_code + ". " : "A sign-in ID is generated when you save. "}
+                    Temporary passwords must be changed at sign-in.
+                  </p>
                 </div>
               </div>
               <button
@@ -296,7 +300,7 @@ export function AdminCreateAccountModal({
                       htmlFor="trainerForm-id"
                       className="block text-[13px] font-semibold text-ink"
                     >
-                      Trainer ID
+                      Trainer profile ID
                     </label>
                     <input
                       id="trainerForm-id"
@@ -447,8 +451,8 @@ export function AdminCreateAccountModal({
                       className="block text-[13px] font-semibold text-ink"
                     >
                       {account
-                        ? "Reset password (leave blank to keep)"
-                        : "Password (10+ characters)"}
+                        ? "New temporary password (blank keeps current)"
+                        : "Temporary password (10+ characters)"}
                     </label>
                     <div className="relative">
                       <input
@@ -516,7 +520,7 @@ export function AdminCreateAccountModal({
                       htmlFor="traineeForm-trainee_id"
                       className="block text-[13px] font-semibold text-ink"
                     >
-                      Trainee ID
+                      Trainee profile ID
                     </label>
                     <input
                       id="traineeForm-trainee_id"
@@ -639,8 +643,8 @@ export function AdminCreateAccountModal({
                       className="block text-[13px] font-semibold text-ink"
                     >
                       {account
-                        ? "Reset password (leave blank to keep)"
-                        : "Password (10+ characters)"}
+                        ? "New temporary password (blank keeps current)"
+                        : "Temporary password (10+ characters)"}
                     </label>
                     <div className="relative">
                       <input

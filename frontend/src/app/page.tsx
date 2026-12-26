@@ -7,12 +7,12 @@ import { useCoachPlan } from "@/components/providers/CoachPlanProvider";
 
 export default function HomeRedirectPage() {
   const router = useRouter();
-  const { authReady, role } = useCoachPlan();
+  const { authReady, destination } = useCoachPlan();
 
   useEffect(() => {
     if (!authReady) return;
-    router.replace(role ? "/" + role : "/login");
-  }, [authReady, role, router]);
+    router.replace(destination);
+  }, [authReady, destination, router]);
 
   return <GymLoader />;
 }

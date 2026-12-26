@@ -124,7 +124,6 @@ export const UserRoleSchema = z.enum(["trainer", "trainee", "admin"]);
 export type UserRole = z.infer<typeof UserRoleSchema>;
 
 export const LoginFormSchema = z.object({
-  role: UserRoleSchema,
   username,
   password: z.string().min(1, "Enter your password").max(256),
 });
@@ -257,6 +256,7 @@ export interface WorkoutPlan {
 export interface TraineeProfile extends TraineeConstraintPayload {
   name: string;
   username: string;
+  user_code: string;
   is_active: boolean;
   email: string | null;
   gender: Gender;
@@ -277,6 +277,7 @@ export interface TrainerProfile {
   credentials: string;
   initials: string;
   username: string;
+  user_code: string;
   is_active: boolean;
   email: string | null;
   active_caseload: number;

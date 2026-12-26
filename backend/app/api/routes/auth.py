@@ -3,7 +3,7 @@ from sqlalchemy import func, select, tuple_, update
 
 from app.api.routes.dashboard import overview
 from app.core import security as sec
-from app.core.dependencies import DB, Actor, authenticated
+from app.core.dependencies import DB, SessionUser, authenticated
 from app.db.base import now
 from app.models import Refresh, User
 from app.repositories.access import audit
@@ -17,6 +17,8 @@ def identity(user):
         "isAuthenticated": True,
         "role": user.role,
         "userId": user.code,
+        "user_code": user.user_code,
+        "must_change_password": user.must_change_password,
         "userName": user.name,
         "username": user.username,
         "email": user.email,
@@ -27,41 +29,33 @@ def identity(user):
 def login(body: Login, db: DB, response: Response, include_overview: bool = False):
     user = db.scalar(
         select(User)
-        .where(func.lower(User.username) == body.username.lower())
+        .where(
+            (func.lower(User.username) == body.username.lower())
+            | (User.user_code == body.username.upper())
+        )
         .with_for_update()
     )
     valid = sec.verify(user.password_hash if user else sec.dummy, body.password)
-    # Give actionable guidance only after a correct password, without revealing
-    # whether an arbitrary username is registered.
-    if valid and user and not user.is_active and user.deleted_at is None:
-        raise HTTPException(
-            401, "This account is inactive. Ask the gym admin to activate it."
-        )
+    # Legacy clients may supply a portal as an additional restriction only.
     if (
-        valid
-        and user
-        and sec.can_sign_in(user)
-        and body.role
-        and body.role != user.role
+        not valid
+        or not user
+        or not sec.can_sign_in(user)
+        or (body.role and body.role != user.role)
     ):
         raise HTTPException(
-            401, "Check your portal. Sign in through the " + user.role + " portal."
-        )
-    if not valid or not user or not sec.can_sign_in(user):
-        raise HTTPException(
-            401,
-            "Check your username and password. Ask your gym admin for a reset if needed.",
+            401, "Check your user ID or username and password. Contact your gym admin if needed."
         )
     sec.issue(db, user, response)
     # Only an authenticated admin can bootstrap this private summary.
     # Keep the identity-only response for existing API clients.
-    if include_overview and user.role == "admin":
+    if include_overview and user.role == "admin" and not user.must_change_password:
         return {**identity(user), "overview": overview(db)}
     return identity(user)
 
 
 @router.get("/me")
-def me(actor: Actor):
+def me(actor: SessionUser):
     return identity(actor)
 
 
@@ -131,7 +125,7 @@ def logout(request: Request, response: Response, db: DB):
 
 
 @router.post("/change-password")
-def change_password(body: Change, actor: Actor, db: DB, response: Response):
+def change_password(body: Change, actor: SessionUser, db: DB, response: Response):
     db.refresh(actor, with_for_update=True)
     if actor.role == "admin" and len(body.new_password) < 12:
         raise HTTPException(422, "Admin passwords require at least 12 characters")
@@ -142,6 +136,11 @@ def change_password(body: Change, actor: Actor, db: DB, response: Response):
         raise HTTPException(
             400, "Check the current password and choose a different new password"
         )
+    if (actor.must_change_password or body.confirm_password is not None) and (
+        body.confirm_password != body.new_password
+    ):
+        raise HTTPException(422, "Confirm the new password exactly")
+    actor.must_change_password = False
     actor.development_only = False
     actor.password_hash = sec.hasher.hash(body.new_password)
     sec.revoke_all(db, actor.id)

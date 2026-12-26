@@ -235,7 +235,7 @@ function People() {
                       <div>
                         <strong>{u.name}</strong>
                         <div className="mt-1 text-xs text-secondary-text">
-                          {id(u)}
+                          Profile {id(u)}
                         </div>
                       </div>
                     </div>
@@ -244,6 +244,7 @@ function People() {
                     <span className="select-all font-semibold">
                       {u.username}
                     </span>
+                    <div className="select-all text-xs text-brand">User ID {u.user_code}</div>
                     <div className="text-xs text-secondary-text">{u.email}</div>
                   </td>
                   <td data-label="Role">

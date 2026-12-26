@@ -135,7 +135,7 @@ def roster(
             or_(
                 *(
                     field.icontains(q.strip(), autoescape=True)
-                    for field in (User.name, User.username, User.code, User.email)
+                    for field in (User.name, User.username, User.code, User.user_code, User.email)
                 )
             )
         )

@@ -174,6 +174,7 @@ export function AppShell({
     drawer = useRef<HTMLDialogElement>(null);
   const {
     authReady,
+    destination,
     currentUser,
     role,
     trainer,
@@ -189,9 +190,9 @@ export function AppShell({
   } = useCoachPlan();
   const [leaving, setLeaving] = useState(false);
   useEffect(() => {
-    if (authReady && !loadError && role !== requiredRole)
-      router.replace(role ? "/" + role : "/login");
-  }, [authReady, loadError, requiredRole, role, router]);
+    if (authReady && !loadError && destination !== "/" + requiredRole)
+      router.replace(destination);
+  }, [authReady, destination, loadError, requiredRole, router]);
   if (loadError)
     return (
       <div className="grid min-h-screen place-items-center p-6">
@@ -204,7 +205,7 @@ export function AppShell({
         </div>
       </div>
     );
-  if (!authReady || role !== requiredRole || !currentUser)
+  if (!authReady || role !== requiredRole || !currentUser || currentUser.must_change_password)
     return (
       <>
         <GymLoader />
@@ -265,7 +266,7 @@ export function AppShell({
           />
           <div className="min-w-0">
             <p className="truncate text-sm font-bold">{currentUser.userName}</p>
-            <p className="truncate text-xs text-surface-muted">{names[role]}</p>
+            <p className="break-all text-xs text-surface-muted">User ID {currentUser.user_code}</p>
           </div>
         </div>
       </div>

@@ -1,195 +1,167 @@
 "use client";
-import { useEffect, useState, type FormEvent } from "react";
-import Link from "next/link";
-import Image from "next/image";
-import { useRouter } from "next/navigation";
-import {
-  ArrowLeft,
-  ArrowRight,
-  Dumbbell,
-  Eye,
-  EyeOff,
-} from "lucide-react";
-import { useCoachPlan } from "@/components/providers/CoachPlanProvider";
-import { GymLoader } from "@/components/motion/GymLoader";
-import { LoginFormSchema, type UserRole } from "@/lib/schemas";
 
-const roles = {
-  admin: ["Admin", "Manage your gym", "People, equipment and the exercise library", "floor-plan"],
-  trainer: [
-    "Trainer",
-    "Coach your team",
-    "Trainee profiles, workout plans and reviews",
-    "planning-desk",
-  ],
-  trainee: [
-    "Trainee",
-    "Track your training",
-    "Your workouts, session log and progress",
-    "workout-log",
-  ],
-};
-export function RoleLoginView({ role }: { role: UserRole }) {
-  const router = useRouter();
-  const { currentUser, authReady, loginAs, loadError } = useCoachPlan();
+import { useState, type FormEvent } from "react";
+import Image from "next/image";
+import { ArrowRight, Dumbbell, Eye, EyeOff } from "lucide-react";
+import SessionRedirect from "@/app/login/SessionRedirect";
+import styles from "@/app/login/notebook.module.css";
+import { useCoachPlan } from "@/components/providers/CoachPlanProvider";
+import { LoginFormSchema } from "@/lib/schemas";
+
+function PasswordField({
+  name,
+  label,
+  minimum = 1,
+}: {
+  name: string;
+  label: string;
+  minimum?: number;
+}) {
   const [show, setShow] = useState(false);
+  return (
+    <div>
+      <label htmlFor={name}>{label}</label>
+      <div className="relative">
+        <input
+          id={name}
+          name={name}
+          className="field h-12 pr-12"
+          type={show ? "text" : "password"}
+          autoComplete={minimum > 1 ? "new-password" : "current-password"}
+          minLength={minimum}
+          maxLength={256}
+          required
+        />
+        <button
+          className="absolute inset-y-0 right-0 grid w-12 place-items-center rounded-md text-brand"
+          type="button"
+          aria-label={`${show ? "Hide" : "Show"} ${label.toLowerCase()}`}
+          onClick={() => setShow(!show)}
+        >
+          {show ? <EyeOff size={19} /> : <Eye size={19} />}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export function AuthView({ changePassword = false }: { changePassword?: boolean }) {
+  const { currentUser, loginAs, finishPasswordChange, logout } = useCoachPlan();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [name, heading, subtitle, illustration] = roles[role];
-  useEffect(() => {
-    if (currentUser?.role === role) router.replace("/" + role);
-    else router.prefetch("/" + role);
-  }, [router, currentUser, role]);
-  async function submit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  const minimum = currentUser?.role === "admin" ? 12 : 10;
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
     if (busy) return;
-    const fields = new FormData(e.currentTarget);
-    const data = LoginFormSchema.safeParse({
-      role,
-      username: fields.get("username"),
-      password: fields.get("password"),
-    });
-    if (!data.success) {
-      setError(data.error.issues[0].message);
-      return;
-    }
-    setBusy(true);
+    const form = event.currentTarget;
+    const fields = new FormData(form);
     setError("");
+    setBusy(true);
     try {
-      await loginAs(data.data);
+      if (changePassword) {
+        if (fields.get("new_password") !== fields.get("confirm_password"))
+          return setError("The two new passwords do not match.");
+        if (fields.get("current_password") === fields.get("new_password"))
+          return setError("Choose a password different from your temporary password.");
+        await finishPasswordChange(fields);
+      } else {
+        const result = LoginFormSchema.safeParse(Object.fromEntries(fields));
+        if (!result.success) return setError(result.error.issues[0].message);
+        await loginAs(result.data);
+      }
+      form.reset();
     } catch (err) {
+      setError(err instanceof Error ? err.message : "Please try again.");
+    } finally {
       setBusy(false);
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Unable to sign in. Please try again.",
-      );
     }
   }
-  const pending = busy || currentUser?.role === role;
+
   return (
-    <main className="sign-in grid min-h-dvh grid-rows-[auto_1fr] lg:grid-rows-1 bg-canvas lg:grid-cols-[46%_1fr]">
-      <section
-        className={`flex flex-col gap-6 border-b px-5 py-6 sm:p-10 lg:border-r lg:border-b-0 lg:p-12 ${
-          role === "trainer"
-            ? "border-brand bg-brand text-canvas"
-            : role === "trainee"
-              ? "border-hairline bg-canvas text-brand"
-              : "border-hairline bg-surface-muted text-brand"
-        }`}
-      >
-        <Link
-          href="/login"
-          className="flex w-fit items-center gap-2 font-display text-2xl font-bold tracking-tight"
-        >
-          <Dumbbell size={30} strokeWidth={2.3} />
-          CoachPlan
-        </Link>
-        <div className="mx-auto flex w-full max-w-xl items-center justify-between gap-3 lg:my-auto lg:max-w-md lg:flex-col-reverse lg:items-start lg:gap-10 lg:pb-12">
-          <div>
-            <p className="mb-1 text-sm font-semibold">{name} portal</p>
-            <h1 className="text-[26px] leading-tight font-semibold sm:text-4xl lg:text-[42px]">
-              {heading}
-            </h1>
-            <p className="mt-2 hidden text-base sm:block">{subtitle}</p>
-          </div>
+    <main className={`sign-in ${styles.paper}`}>
+      <section className={styles.cover} aria-label="CoachPlan">
+        <div className={styles.wordmark}>
+          <Dumbbell size={30} strokeWidth={2.3} /> CoachPlan
+        </div>
+        <div className={styles.intro}>
           <Image
-            src={`/notebook/${illustration}.svg`}
+            src="/notebook/planning-desk.svg"
             alt=""
-            width={400}
-            height={252}
+            width={488}
+            height={280}
             loading="eager"
             unoptimized
-            className="h-auto max-h-28 w-[36%] object-contain lg:max-h-64 lg:w-full"
           />
+          <div>
+            <h2>Plan. Train. Progress.</h2>
+            <p>Plan workouts, track sessions and manage your gym equipment in one place.</p>
+          </div>
         </div>
       </section>
-      <div className="flex flex-col px-5 py-8 sm:px-12 lg:justify-center">
-        <div className="mx-auto w-full max-w-[420px]">
-          <Link
-            href="/login"
-            className="mb-6 inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-brand underline-offset-4 hover:underline"
-          >
-            <ArrowLeft size={17} />
-            All portals
-          </Link>
-          <h2 className="text-3xl font-semibold sm:text-4xl">
-            {name} sign in
-          </h2>
-          <p className="mt-3 text-sm leading-relaxed text-secondary-text">
-            {role === "admin"
-              ? "Enter your admin username and password."
-              : "Use the username and password from your gym admin."}
-          </p>
-          <form
-            onSubmit={submit}
-            className="mt-8 space-y-5"
-            aria-busy={pending}
-          >
-            <div>
-              <label htmlFor="username" className="text-sm font-bold">
-                Username
-              </label>
-              <div className="relative mt-2">
-                <input
-                  id="username"
-                  name="username"
-                  className="field h-12"
-                  required
-                  autoComplete="username"
-                  autoCapitalize="none"
-                  spellCheck={false}
-                  placeholder="Enter your username"
-                />
-              </div>
-            </div>
-            <div>
-              <label htmlFor="password" className="text-sm font-bold">
-                Password
-              </label>
-              <div className="relative mt-2">
-                <input
-                  className="field h-12 pr-12"
-                  id="password"
-                  name="password"
-                  type={show ? "text" : "password"}
-                  required
-                  autoComplete="current-password"
-                  placeholder="Enter your password"
-                />
-                <button
-                  type="button"
-                  className="absolute inset-y-0 right-0 px-4 text-brand"
-                  onClick={() => setShow(!show)}
-                  aria-label={show ? "Hide password" : "Show password"}
-                  aria-pressed={show}
-                >
-                  {show ? <EyeOff size={19} /> : <Eye size={19} />}
-                </button>
-              </div>
-            </div>
-            {(error || loadError) && (
-              <p
-                role="alert"
-                className="rounded bg-alert-soft p-3 text-sm text-status-alert"
+      <section className={styles.page}>
+        <div className={styles.entry}>
+          <SessionRedirect changePassword={changePassword}>
+            <h1>{changePassword ? "Set a new password" : "Welcome back"}</h1>
+            <p className="mt-2 text-secondary-text">
+              {changePassword
+                ? `Before you continue, replace your temporary password. Use ${minimum}–256 characters.`
+                : "Sign in to your CoachPlan account."}
+            </p>
+            <form className="mt-7 grid gap-5" onSubmit={submit} aria-busy={busy}>
+              {changePassword ? (
+                <>
+                  <PasswordField name="current_password" label="Temporary or current password" />
+                  <PasswordField name="new_password" label="New password" minimum={minimum} />
+                  <PasswordField name="confirm_password" label="Confirm new password" minimum={minimum} />
+                </>
+              ) : (
+                <>
+                  <div>
+                    <label htmlFor="username">User ID or Username</label>
+                    <input
+                      className="field h-12"
+                      id="username"
+                      name="username"
+                      autoComplete="username"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      maxLength={48}
+                      required
+                    />
+                  </div>
+                  <PasswordField name="password" label="Password" />
+                </>
+              )}
+              {error && <p className="text-sm font-medium text-status-alert" role="alert">{error}</p>}
+              <button className="btn mt-1 min-h-12 w-full text-base" type="submit" disabled={busy}>
+                {busy
+                  ? changePassword ? "Changing password…" : "Signing in…"
+                  : changePassword ? "Change password and continue" : "Sign in"}
+                <ArrowRight size={18} />
+              </button>
+            </form>
+            {changePassword ? (
+              <button
+                type="button"
+                className="btn-quiet mt-4 w-full"
+                disabled={busy}
+                onClick={async () => {
+                  setBusy(true);
+                  if (!(await logout())) setError("Unable to sign out. Please try again.");
+                  setBusy(false);
+                }}
               >
-                {error || loadError?.message}
+                Log out
+              </button>
+            ) : (
+              <p className="mt-6 border-t border-hairline pt-5 text-sm leading-relaxed text-secondary-text">
+                Need help signing in? Ask your gym admin for your user ID or a temporary password.
               </p>
             )}
-            <button
-              type="submit"
-              disabled={!authReady || pending}
-              className="btn h-12 w-full"
-            >
-              {pending ? "Signing in…" : "Sign in"} <ArrowRight size={18} />
-            </button>
-          </form>
-          <p className="mt-6 flex items-center justify-center gap-2 text-xs text-secondary-text">
-            You can only sign in to your assigned portal.
-          </p>
+          </SessionRedirect>
         </div>
-      </div>
-      {pending && <GymLoader />}
+      </section>
     </main>
   );
 }
