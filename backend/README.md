@@ -50,14 +50,14 @@ alembic current
 alembic check
 ```
 
-For local simulations set `APP_ENV=development` and the two seed variables in `backend/.env`. See the [setup guide](../README.md#administrator-setup-and-manual-accounts) for account management and production rotation.
+For local simulations set `APP_ENV=development` and the two seed variables in `backend/.env`. See the [setup guide](../docs/SETUP_GUIDE.md) for account management and production rotation.
 
 ```powershell
 python -m app.db.seed
 python -m uvicorn app.main:app --reload --port 8000
 ```
 
-The seed creates only a missing admin, equipment and verified exercises. Repeated runs preserve existing credentials, catalogue edits and records. Start the [frontend](../frontend/README.md) with `npm run dev`, sign in at `/login/admin` and create trainers and trainees manually at `/admin/users`. Production requires a rotated admin password or a fresh `python -m app.db.admin` bootstrap.
+The seed creates only a missing admin, equipment and verified exercises. Repeated runs preserve existing credentials, catalogue edits and records. Start the [frontend](../frontend/README.md) with `npm run dev`, sign in at `/login` and create trainers and trainees manually at `/admin/users`. Production requires a rotated admin password or a fresh `python -m app.db.admin` bootstrap.
 
 ## Architecture and decisions
 
@@ -75,7 +75,7 @@ All paths below are under `/api`. Use JSON and retain response cookies. The type
 
 | Scope | Routes and payloads |
 | --- | --- |
-| Public | GET /health checks database access. POST /auth/login takes username, password and optional role |
+| Public | GET /health checks database access. POST /auth/login takes a username or generated ID in `username`, plus `password` |
 | Session | POST /auth/session restores a session or returns JSON null for guests. GET /auth/me requires authentication. POST /auth/refresh and /auth/logout use cookies. POST /auth/change-password takes current_password and new_password |
 | Admin | GET /admin/dashboard, /admin/dashboard?summary=true, /admin/roster, /admin/choices, /admin/users, /admin/trainers, /admin/trainees. POST /admin/users takes a flat role-specific account including password (legacy passcode is accepted). Trainer fields include id, title, credentials and optional facility. Trainees supply the seven constraints below and optional assigned_trainer_id. Both supply name, username, gender and optional email |
 | Admin accounts | GET, PATCH or DELETE /admin/users/{code} for a trainer or trainee. PATCH is_active to deactivate or reactivate and new_password to reset credentials. DELETE archives and accepts ?reassign_to=COACH-02. POST /admin/assign-trainer takes trainee_id and trainer_id |
@@ -169,4 +169,4 @@ The role dashboards require a valid session. The admin overview uses the summary
 
 The trainee dashboard supplies `week` and `todayDay` only for the current approved, active version. Dates are evaluated in `GYM_TIMEZONE`. A paused plan returns its pause reason and an empty schedule. The recommendation request and review process are unchanged.
 
-Account creation accepts a username and password. Only the username is trimmed and compared case-insensitively. The admin can replace an invalid hash by editing the account and setting a new password. An inactive user also needs activation.
+Account creation accepts a username and a temporary password. The database assigns `user_code`. Both login identifiers are trimmed and compared case-insensitively. New trainer and trainee accounts and admin resets require `current_password`, `new_password` and `confirm_password` at `/api/auth/change-password` before any business API can run. See the [Phase 4 guide](../docs/PHASE4_AUTH.md). The admin can replace an invalid hash by editing the account and setting a new password. An inactive user also needs activation.

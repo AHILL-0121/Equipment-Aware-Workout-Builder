@@ -52,6 +52,8 @@ erDiagram
         text code UK
         text name
         text username "unique lower()"
+        text user_code UK "generated login ID"
+        boolean must_change_password "temporary credential gate"
         text email UK "nullable, lowercase"
         timestamptz deleted_at "nullable"
         boolean development_only
@@ -193,7 +195,7 @@ All tables live in schema **`coachplan`** (plus Alembic's `coachplan.alembic_ver
 
 | Table | Purpose | Key Constraints & Indexes |
 | --- | --- | --- |
-| `users` | Auth identity for Admin, Trainer, and Trainee | `code` UNIQUE, `email` UNIQUE (nullable, `email = lower(email)`), `role IN ('admin','trainer','trainee')`, `deleted_at IS NULL OR NOT is_active`, unique functional index `uq_users_username_lower` on `lower(username)`, partial index `ix_roster_name_code` on `(lower(name), code) WHERE deleted_at IS NULL AND role <> 'admin'` |
+| `users` | Auth identity for Admin, Trainer, and Trainee | `code` UNIQUE, `user_code` UNIQUE, `must_change_password` NOT NULL, `email` UNIQUE (nullable, `email = lower(email)`), `role IN ('admin','trainer','trainee')`, `deleted_at IS NULL OR NOT is_active`, unique functional index `uq_users_username_lower` on `lower(username)`, partial index `ix_roster_name_code` on `(lower(name), code) WHERE deleted_at IS NULL AND role <> 'admin'` |
 | `trainer_profiles` | Coach metadata | `user_id` UNIQUE FK → `users.id`, `trainer_id` UNIQUE |
 | `trainee_profiles` | Trainee intake constraints & coach assignment | `user_id` UNIQUE FK → `users.id`, `trainee_id` UNIQUE, `assigned_trainer_id` nullable FK → `trainer_profiles.id`, `days_per_week BETWEEN 1 AND 7`, `experience_level IN ('beginner','intermediate','advanced')`, `goals IN ('strength','hypertrophy','endurance')` |
 | `equipment` | Gym station inventory | `name` UNIQUE, `updated_by` FK → `users.id`, CHECK `units_total > 0 AND units_operational BETWEEN 0 AND units_total AND is_available = (units_operational > 0)` |
@@ -217,15 +219,33 @@ Linear migration history (no gaps or divergent heads):
 | --- | --- | --- | --- |
 | `c78cc4eaeb32` | `None` | Initial 13-table `coachplan` schema & constraints | `backend/alembic/versions/c78cc4eaeb32_initial.py` |
 | `b8c3d592a1e4` | `c78cc4eaeb32` | Case-insensitive `username` account column & unique index | `backend/alembic/versions/b8c3d592a1e4_username_accounts.py` |
-| `da6f521906ab` | `b8c3d592a1e4` | Partial index `ix_roster_name_code` for paged roster sorting (**head**) | `backend/alembic/versions/da6f521906ab_roster_index.py` |
+| `da6f521906ab` | `b8c3d592a1e4` | Partial index `ix_roster_name_code` for paged roster sorting | `backend/alembic/versions/da6f521906ab_roster_index.py` |
+| `f31ac48e2b07` | `da6f521906ab` | Generated login IDs and first-password gate (head) | `backend/alembic/versions/f31ac48e2b07_unified_login.py` |
 
-Common commands (from `backend/` with `.venv` active):
+### Updating an existing installation
+
+Use an isolated restore first. An active installation requires explicit owner approval and a verified recovery point. Schedule a quiet window and stop writers because this migration takes an exclusive lock on `coachplan.users`. Confirm the database identity and schema revision before running any upgrade.
+
+The migration adds non-null `user_code` (text, unique) and `must_change_password` (boolean, default false). Three PostgreSQL sequences start at 101. A trigger generates immutable uppercase IDs, skips existing usernames, reserves ID-shaped names for future logins and sets the flag for new trainer and trainee rows. The backfill walks all users in creation time and UUID order. It leaves existing flags false and verifies distinct IDs against the original row count. Profile codes, UUIDs, hashes and foreign keys are unchanged. Gaps are expected after failed inserts. Existing audit events already record successful password changes.
+
+With the virtual environment active in `backend/`, use these commands only against the intended target.
 ```powershell
 alembic current            # Check applied revision
-alembic heads              # Confirm single head (da6f521906ab)
+alembic heads              # Confirm single head (f31ac48e2b07)
 alembic upgrade head       # Apply pending migrations inside coachplan schema
 alembic check              # Confirm ORM models match migrations
 ```
+
+After upgrading, run `alembic current` again. Before opening sign-in, compare these counts with the original total. The first three counts should agree and the last should be zero.
+
+```sql
+SELECT count(*) AS accounts, count(user_code) AS assigned,
+       count(DISTINCT lower(user_code)) AS unique_ids,
+       count(*) FILTER (WHERE must_change_password) AS pending
+FROM coachplan.users;
+```
+
+Rollback rehearsal uses `alembic downgrade da6f521906ab` on an isolated copy. It removes the two columns, trigger, function and sequences. It refuses to remove the gate if any temporary password is outstanding. It does not undo password changes. After real use, prefer a coordinated recovery with an approved backup because regenerated sign-in IDs can differ. Never reseed an existing installation as part of this migration.
 
 `backend/alembic/env.py` configures `include_schemas=True`, `version_table_schema="coachplan"`, and filters `include_name` to `coachplan` only so Supabase system schemas are never touched.
 
