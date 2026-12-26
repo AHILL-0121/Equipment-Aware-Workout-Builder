@@ -1,5 +1,5 @@
 """Pydantic models for the locked PS16 AI/ML JSON contract."""
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -24,6 +24,7 @@ class RecommendationRequest(BaseModel):
     session_duration_min: int = Field(default=60, ge=15, le=180)
     completed_exercise_ids: list[str] = Field(default_factory=list)
     adherence_rate: float | None = Field(default=None, ge=0.0, le=1.0)
+    catalog: list[dict[str, Any]] | None = None
 
 
 class SafetyFlag(BaseModel):
