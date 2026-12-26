@@ -18,7 +18,11 @@ import {
 import { useCoachPlan } from "@/components/providers/CoachPlanProvider";
 import { PersonaAvatar } from "@/components/PersonaAvatar";
 import { getProfileImage } from "@/lib/media";
-import { rosterOptions, type AccountRow } from "@/lib/adminQueries";
+import {
+  rosterOptions,
+  type AccountRow,
+  type Choices,
+} from "@/lib/adminQueries";
 const AccountModal = dynamic(
   () =>
     import("@/components/admin/AdminCreateAccountModal").then(
@@ -33,9 +37,10 @@ const AccountModal = dynamic(
   },
 );
 const id = (u: AccountRow) => (u.role === "trainer" ? u.id : u.trainee_id);
-type Action =
+type Action = (
   | { type: "edit" | "delete" | "deactivate" | "activate"; user: AccountRow }
-  | { type: "create"; user?: undefined };
+  | { type: "create"; user?: undefined }
+) & { choices: Choices };
 
 function People() {
   const params = useSearchParams();
@@ -79,7 +84,7 @@ function People() {
   };
   const data = accounts.data;
   const choices = data?.choices;
-  const coaches = choices?.coaches ?? [];
+  const coaches = action?.choices.coaches ?? choices?.coaches ?? [];
   const target = action?.user;
   const transfer =
     target?.role === "trainer" &&
@@ -118,7 +123,7 @@ function People() {
         <button
           className="btn"
           disabled={!choices}
-          onClick={() => setAction({ type: "create" })}
+          onClick={() => choices && setAction({ type: "create", choices })}
         >
           <UserPlus size={17} />
           Create account
@@ -178,7 +183,7 @@ function People() {
         ) : !data || !choices ? (
           <div role="status" className="space-y-4 p-6">
             Loading accounts…
-            <div className="mt-4 h-24 animate-pulse rounded-xl bg-canvas" />
+            <div className="mt-4 h-24 animate-pulse rounded-md bg-canvas" />
           </div>
         ) : !data.items.length ? (
           <div className="grid justify-items-center gap-3 border-t border-hairline px-5 py-16 text-center">
@@ -196,7 +201,7 @@ function People() {
           </div>
         ) : (
           <table
-            className="roster w-full text-left text-[13px]"
+            className="roster w-full text-left text-sm"
             aria-label="Trainers and trainees"
           >
             <thead className="bg-canvas text-xs text-secondary-text">
@@ -217,7 +222,7 @@ function People() {
               {data.items.map((u) => (
                 <tr
                   key={id(u)}
-                  className="border-t border-hairline hover:bg-[#f9faf8]"
+                  className="border-t border-hairline hover:bg-surface-muted/40"
                 >
                   <td>
                     <div className="flex items-center gap-3">
@@ -229,7 +234,7 @@ function People() {
                       />
                       <div>
                         <strong>{u.name}</strong>
-                        <div className="mt-1 font-mono text-xs text-secondary-text">
+                        <div className="mt-1 text-xs text-secondary-text">
                           {id(u)}
                         </div>
                       </div>
@@ -242,7 +247,7 @@ function People() {
                     <div className="text-xs text-secondary-text">{u.email}</div>
                   </td>
                   <td data-label="Role">
-                    <span className="rounded-md bg-canvas px-2 py-1 text-xs font-bold capitalize">
+                    <span className="text-sm capitalize">
                       {u.role}
                     </span>
                   </td>
@@ -265,7 +270,7 @@ function People() {
                         id={"assign-" + id(u)}
                         aria-label={"Trainer for " + u.name}
                         disabled={!u.is_active || busy}
-                        className="max-w-44 rounded-lg border border-hairline bg-white px-2 py-2 disabled:opacity-60"
+                        className="w-52 max-w-full rounded-md border border-hairline bg-surface px-2 py-2 disabled:opacity-60"
                         value={u.assigned_trainer_id ?? ""}
                         onChange={async (e) => {
                           setBusy(true);
@@ -293,7 +298,9 @@ function People() {
                         title="Edit / reset password"
                         aria-label={"Edit / reset password for " + u.name}
                         className="icon-btn"
-                        onClick={() => setAction({ type: "edit", user: u })}
+                        onClick={() =>
+                          setAction({ type: "edit", user: u, choices })
+                        }
                       >
                         <Pencil size={16} />
                       </button>
@@ -307,6 +314,7 @@ function People() {
                           setAction({
                             type: u.is_active ? "deactivate" : "activate",
                             user: u,
+                            choices,
                           })
                         }
                       >
@@ -316,7 +324,9 @@ function People() {
                         className="icon-btn !text-status-alert"
                         title="Delete account"
                         aria-label={"Delete " + u.name}
-                        onClick={() => setAction({ type: "delete", user: u })}
+                        onClick={() =>
+                          setAction({ type: "delete", user: u, choices })
+                        }
                       >
                         <Trash2 size={16} />
                       </button>
@@ -360,7 +370,7 @@ function People() {
         )}
       </div>
       <dialog
-        className="m-auto overflow-visible rounded-2xl backdrop:bg-black/45"
+        className="m-auto overflow-visible rounded-md backdrop:bg-black/45"
         ref={dialog}
         aria-label="Account management"
         onCancel={(e) => {
@@ -368,17 +378,16 @@ function People() {
           else close();
         }}
       >
-        {(action?.type === "create" || action?.type === "edit") &&
-        choices ? (
+        {action?.type === "create" || action?.type === "edit" ? (
           <AccountModal
-            choices={choices}
+            choices={action.choices}
             open
             account={target}
             onClose={close}
           />
         ) : target && action ? (
           <form
-            className="w-[min(420px,90vw)] space-y-4 rounded-2xl bg-white p-6"
+            className="w-[min(420px,90vw)] space-y-4 rounded-md bg-surface p-6"
             onSubmit={confirm}
           >
             <button

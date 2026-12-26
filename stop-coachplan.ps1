@@ -1,35 +1,35 @@
 <#
 .SYNOPSIS
-    Stops only the CoachPlan processes launched by start-coachplan.ps1.
+    Stops only verified CoachPlan process trees recorded by start-coachplan.ps1.
 #>
-$ErrorActionPreference = "SilentlyContinue"
-
-$Root = Split-Path -Parent $MyInvocation.MyCommand.Path
-$PidFile = Join-Path $Root ".coachplan-pids.json"
-
-if (-not (Test-Path $PidFile)) {
-    Write-Host "No .coachplan-pids.json found. Nothing started by start-coachplan.ps1 to stop." -ForegroundColor Yellow
-    exit 0
+$ErrorActionPreference = "Stop"
+$PidFile = Join-Path $PSScriptRoot ".coachplan-pids.json"
+if (-not (Test-Path -LiteralPath $PidFile)) {
+    Write-Host "No CoachPlan services tracked."
+    return
 }
 
-$entries = Get-Content $PidFile -Raw | ConvertFrom-Json
-if ($entries -isnot [System.Array]) {
-    $entries = @($entries)
-}
-
+$entries = Get-Content -LiteralPath $PidFile -Raw | ConvertFrom-Json
+$remaining = @()
 foreach ($entry in $entries) {
-    $pidVal = [int]$entry.pid
-    $name = $entry.name
-    $proc = Get-Process -Id $pidVal -ErrorAction SilentlyContinue
-    if ($proc) {
-        Write-Host "Stopping $name (PID $pidVal)..."
-        # Use taskkill /T so child processes (e.g., Next.js worker spawned by npm.cmd) stop cleanly.
-        & taskkill.exe /PID $pidVal /T /F | Out-Null
-        Write-Host "[OK] Stopped $name (PID $pidVal)" -ForegroundColor Green
-    } else {
-        Write-Host "[SKIP] $name (PID $pidVal) is not running."
+    $proc = Get-Process -Id ([int]$entry.pid) -ErrorAction SilentlyContinue
+    if (-not $proc) { continue }
+    # Old records without a creation timestamp cannot prove ownership.
+    if (-not $entry.started -or -not $entry.executable -or
+        $proc.StartTime.ToUniversalTime().Ticks.ToString() -ne $entry.started -or
+        $proc.Path -ne $entry.executable -or
+        $entry.name -notin @("aiml_service","backend","frontend")) {
+        Write-Warning "Unverified PID $($entry.pid). Left the process running."
+        $remaining += $entry
+        continue
     }
+    Write-Host "Stopping $($entry.name) (PID $($entry.pid))..."
+    & taskkill.exe /PID $proc.Id /T /F | Out-Null
+    if ($LASTEXITCODE -ne 0 -and -not $proc.HasExited) { $remaining += $entry }
 }
-
-Remove-Item $PidFile -Force -ErrorAction SilentlyContinue
+if ($remaining.Count) {
+    $remaining | ConvertTo-Json | Set-Content -LiteralPath $PidFile -Encoding UTF8
+    throw "Some processes could not be verified or stopped. Check .coachplan-pids.json."
+}
+Remove-Item -LiteralPath $PidFile -Force
 Write-Host "CoachPlan shutdown complete." -ForegroundColor Cyan

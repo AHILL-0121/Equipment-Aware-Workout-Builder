@@ -23,10 +23,10 @@ import {
 } from "@/lib/schemas";
 
 const field =
-  "w-full rounded-xl border border-[#E2E0D8] bg-white px-3 py-2 text-xs text-[#14181F] outline-none transition focus:border-[#1B4332] focus:ring-2 focus:ring-[#1B4332]/15 disabled:cursor-not-allowed disabled:bg-[#F7F6F2] disabled:text-[#525866]";
-const labelCls = "block text-[11px] font-semibold text-[#14181F]";
+  "w-full rounded-md border border-hairline bg-surface px-3 py-2 text-xs text-ink transition focus:border-brand focus:ring-2 focus:ring-brand/15 disabled:cursor-not-allowed disabled:bg-canvas disabled:text-secondary-text";
+const labelCls = "block text-[13px] font-semibold text-ink";
 const button =
-  "inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#1B4332] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#143326] disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex items-center justify-center gap-1.5 rounded-md bg-brand px-4 py-2 text-xs font-semibold text-white transition hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50";
 
 export type EquipmentEditorMode = "edit" | "create";
 
@@ -269,7 +269,7 @@ function EquipmentCatalogueEditor({
       setFeedback({
         type: "error",
         message:
-          "All 8 supported equipment types are already registered. Select an existing equipment entry to update its details.",
+          "All 8 supported types are in use. Select an existing equipment entry to update its details.",
       });
       return;
     }
@@ -311,7 +311,7 @@ function EquipmentCatalogueEditor({
           setShowErrors(false);
           setFeedback({
             type: "success",
-            message: `${selectedStation.label} updated successfully (${unitsOperational}/${unitsTotal} operational). Equipment availability has been refreshed.`,
+            message: `${selectedStation.label} updated (${unitsOperational}/${unitsTotal} operational).`,
           });
         } else {
           setFeedback({
@@ -341,7 +341,7 @@ function EquipmentCatalogueEditor({
           setShowErrors(false);
           setFeedback({
             type: "success",
-            message: `${label} registered successfully (${unitsOperational}/${unitsTotal} operational).`,
+            message: `${label} registered (${unitsOperational}/${unitsTotal} operational).`,
           });
           if (unregistered.length <= 1) {
             setMode("edit");
@@ -362,29 +362,29 @@ function EquipmentCatalogueEditor({
   return (
     <section
       aria-labelledby="equipment-editor-heading"
-      className="rounded-2xl border border-[#E2E0D8] bg-white p-5 sm:p-6"
+      className="panel p-5 sm:p-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#1B4332]">
+          <span className="eyebrow">
             Inventory management
           </span>
           <h2
             id="equipment-editor-heading"
-            className="mt-0.5 text-base font-bold tracking-tight text-[#14181F]"
+            className="mt-0.5 text-base font-bold tracking-tight text-ink"
           >
             Edit or register equipment
           </h2>
-          <p className="mt-0.5 text-xs text-[#525866]">
+          <p className="mt-0.5 text-xs text-secondary-text">
             {equipmentInventory.length} of {EQUIPMENT_TYPES.length} supported
-            equipment types registered in PostgreSQL.
+            equipment types registered.
           </p>
         </div>
         <button
           type="button"
           onClick={() => setOpen(!isOpen)}
           aria-expanded={isOpen}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2E0D8] bg-[#F7F6F2] px-3 py-2 text-xs font-semibold text-[#14181F] transition hover:bg-[#EAE7DF]"
+          className="inline-flex items-center gap-1.5 rounded-md border border-hairline bg-canvas px-3 py-2 text-xs font-semibold text-ink transition hover:bg-surface-muted"
         >
           <span>{isOpen ? "Hide form" : "Open form"}</span>
           {isOpen ? (
@@ -396,31 +396,31 @@ function EquipmentCatalogueEditor({
       </div>
 
       {isOpen ? (
-        <div className="mt-5 space-y-5 border-t border-[#E2E0D8] pt-5">
+        <div className="mt-5 space-y-5 border-t border-hairline pt-5">
           {/* Separated Mode Selector */}
           <div
             role="tablist"
             aria-label="Equipment management mode"
-            className="inline-flex w-full flex-col gap-1.5 rounded-xl border border-[#E2E0D8] bg-[#F7F6F2] p-1 sm:w-auto sm:flex-row"
+            className="inline-flex w-full flex-col gap-1.5 rounded-md border border-hairline bg-canvas p-1 sm:w-auto sm:flex-row"
           >
             <button
               type="button"
               role="tab"
               aria-selected={resolvedMode === "edit"}
               onClick={() => setMode("edit")}
-              className={`inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
+              className={`inline-flex items-center justify-center gap-2 rounded-md px-3.5 py-2 text-xs font-semibold transition ${
                 resolvedMode === "edit"
-                  ? "bg-[#1B4332] text-white shadow-xs"
-                  : "text-[#525866] hover:bg-white hover:text-[#14181F]"
+                  ? "bg-brand text-white"
+                  : "text-secondary-text hover:bg-surface hover:text-ink"
               }`}
             >
               <Pencil className="h-3.5 w-3.5" />
               <span>Edit existing equipment</span>
               <span
-                className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] tabular-nums ${
+                className={`rounded px-1.5 py-0.5 text-xs tabular-nums ${
                   resolvedMode === "edit"
                     ? "bg-white/20 text-white"
-                    : "bg-[#E2E0D8] text-[#14181F]"
+                    : "bg-hairline text-ink"
                 }`}
               >
                 {equipmentInventory.length}
@@ -431,19 +431,19 @@ function EquipmentCatalogueEditor({
               role="tab"
               aria-selected={resolvedMode === "create"}
               onClick={() => setMode("create")}
-              className={`inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
+              className={`inline-flex items-center justify-center gap-2 rounded-md px-3.5 py-2 text-xs font-semibold transition ${
                 resolvedMode === "create"
-                  ? "bg-[#1B4332] text-white shadow-xs"
-                  : "text-[#525866] hover:bg-white hover:text-[#14181F]"
+                  ? "bg-brand text-white"
+                  : "text-secondary-text hover:bg-surface hover:text-ink"
               }`}
             >
               <Plus className="h-3.5 w-3.5" />
               <span>Register new equipment</span>
               <span
-                className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] tabular-nums ${
+                className={`rounded px-1.5 py-0.5 text-xs tabular-nums ${
                   resolvedMode === "create"
                     ? "bg-white/20 text-white"
-                    : "bg-[#E2E0D8] text-[#14181F]"
+                    : "bg-hairline text-ink"
                 }`}
               >
                 {unregistered.length}
@@ -452,25 +452,25 @@ function EquipmentCatalogueEditor({
           </div>
 
           {dashboardPending ? (
-            <div className="flex items-center gap-2 rounded-xl border border-[#E2E0D8] bg-[#F7F6F2] p-4 text-xs text-[#525866]">
-              <Loader2 className="h-4 w-4 animate-spin text-[#1B4332]" />
+            <div className="flex items-center gap-2 rounded-md border border-hairline bg-canvas p-4 text-xs text-secondary-text">
+              <Loader2 className="h-4 w-4 animate-spin text-brand" />
               <span>Loading registered equipment inventory…</span>
             </div>
           ) : resolvedMode === "create" && allRegistered ? (
             <div
               role="status"
-              className="flex flex-col gap-4 rounded-xl border border-[#E2E0D8] bg-[#F7F6F2] p-5 sm:flex-row sm:items-center sm:justify-between"
+              className="flex flex-col gap-4 rounded-md border border-hairline bg-canvas p-5 sm:flex-row sm:items-center sm:justify-between"
             >
               <div className="flex items-start gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#E8F1EC] text-[#1B4332]">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-surface-muted text-brand">
                   <Info className="h-4 w-4" />
                 </div>
                 <div>
-                  <h3 className="text-xs font-bold text-[#14181F]">
-                    No unregistered equipment types remaining
+                  <h3 className="text-xs font-bold text-ink">
+                    All equipment types registered
                   </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-[#525866]">
-                    All 8 supported equipment types are already registered.
+                  <p className="mt-1 text-xs leading-relaxed text-secondary-text">
+                    All 8 supported types are in use.
                     Select an existing equipment entry to update its details.
                   </p>
                 </div>
@@ -485,7 +485,7 @@ function EquipmentCatalogueEditor({
               </button>
             </div>
           ) : resolvedMode === "edit" && equipmentInventory.length === 0 ? (
-            <div className="flex flex-col gap-3 rounded-xl border border-[#E2E0D8] bg-[#F7F6F2] p-5 text-xs text-[#525866] sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-3 rounded-md border border-hairline bg-canvas p-5 text-xs text-secondary-text sm:flex-row sm:items-center sm:justify-between">
               <span>
                 No equipment records are registered yet. Register your first
                 supported equipment type to begin.
@@ -524,7 +524,7 @@ function EquipmentCatalogueEditor({
                           </option>
                         ))}
                       </select>
-                      <p className="text-[11px] text-[#525866]">
+                      <p className="text-xs text-secondary-text">
                         {equipmentInventory.length} registered types available
                         to edit.
                       </p>
@@ -546,8 +546,8 @@ function EquipmentCatalogueEditor({
                         }
                         className={field + " font-mono"}
                       />
-                      <p className="text-[11px] text-[#525866]">
-                        Canonical key used by backend & AI/ML safety checks.
+                      <p className="text-xs text-secondary-text">
+                        Equipment ID used for workout safety checks.
                       </p>
                     </div>
                   </>
@@ -555,7 +555,7 @@ function EquipmentCatalogueEditor({
                   <div className="space-y-1.5">
                     <label htmlFor="equipment-new-name" className={labelCls}>
                       Equipment type{" "}
-                      <span className="text-[#B91C1C]">*</span>
+                      <span className="text-status-alert">*</span>
                     </label>
                     <select
                       ref={selectRef}
@@ -576,11 +576,11 @@ function EquipmentCatalogueEditor({
                       ))}
                     </select>
                     {showErrors && errors.name ? (
-                      <p className="text-[11px] font-medium text-[#B91C1C]">
+                      <p className="text-xs font-medium text-status-alert">
                         {errors.name}
                       </p>
                     ) : (
-                      <p className="text-[11px] text-[#525866]">
+                      <p className="text-xs text-secondary-text">
                         Already registered types are hidden to prevent
                         duplicates.
                       </p>
@@ -590,7 +590,7 @@ function EquipmentCatalogueEditor({
 
                 <div className="space-y-1.5">
                   <label htmlFor="equipment-category" className={labelCls}>
-                    Category <span className="text-[#B91C1C]">*</span>
+                    Category <span className="text-status-alert">*</span>
                   </label>
                   <input
                     id="equipment-category"
@@ -603,11 +603,11 @@ function EquipmentCatalogueEditor({
                     value={form.category}
                     onChange={(e) => updateForm({ category: e.target.value })}
                     className={`${field} ${
-                      showErrors && errors.category ? "border-[#B91C1C]" : ""
+                      showErrors && errors.category ? "border-status-alert" : ""
                     }`}
                   />
                   {showErrors && errors.category ? (
-                    <p className="text-[11px] font-medium text-[#B91C1C]">
+                    <p className="text-xs font-medium text-status-alert">
                       {errors.category}
                     </p>
                   ) : null}
@@ -617,9 +617,9 @@ function EquipmentCatalogueEditor({
                   <label htmlFor="equipment-zone" className={labelCls}>
                     Zone{" "}
                     {resolvedMode === "create" ? (
-                      <span className="text-[#B91C1C]">*</span>
+                      <span className="text-status-alert">*</span>
                     ) : (
-                      <span className="font-normal text-[#525866]">
+                      <span className="font-normal text-secondary-text">
                         (optional)
                       </span>
                     )}
@@ -634,11 +634,11 @@ function EquipmentCatalogueEditor({
                     value={form.zone}
                     onChange={(e) => updateForm({ zone: e.target.value })}
                     className={`${field} ${
-                      showErrors && errors.zone ? "border-[#B91C1C]" : ""
+                      showErrors && errors.zone ? "border-status-alert" : ""
                     }`}
                   />
                   {showErrors && errors.zone ? (
-                    <p className="text-[11px] font-medium text-[#B91C1C]">
+                    <p className="text-xs font-medium text-status-alert">
                       {errors.zone}
                     </p>
                   ) : null}
@@ -646,7 +646,7 @@ function EquipmentCatalogueEditor({
 
                 <div className="space-y-1.5">
                   <label htmlFor="equipment-total" className={labelCls}>
-                    Total units <span className="text-[#B91C1C]">*</span>
+                    Total units <span className="text-status-alert">*</span>
                   </label>
                   <input
                     id="equipment-total"
@@ -661,16 +661,16 @@ function EquipmentCatalogueEditor({
                     onChange={(e) =>
                       updateForm({ units_total: e.target.value })
                     }
-                    className={`${field} font-mono tabular-nums ${
-                      showErrors && errors.units_total ? "border-[#B91C1C]" : ""
+                    className={`${field} tabular-nums ${
+                      showErrors && errors.units_total ? "border-status-alert" : ""
                     }`}
                   />
                   {showErrors && errors.units_total ? (
-                    <p className="text-[11px] font-medium text-[#B91C1C]">
+                    <p className="text-xs font-medium text-status-alert">
                       {errors.units_total}
                     </p>
                   ) : (
-                    <p className="text-[11px] text-[#525866]">
+                    <p className="text-xs text-secondary-text">
                       Whole number, minimum 1.
                     </p>
                   )}
@@ -678,7 +678,7 @@ function EquipmentCatalogueEditor({
 
                 <div className="space-y-1.5">
                   <label htmlFor="equipment-operational" className={labelCls}>
-                    Operational units <span className="text-[#B91C1C]">*</span>
+                    Operational units <span className="text-status-alert">*</span>
                   </label>
                   <input
                     id="equipment-operational"
@@ -697,18 +697,18 @@ function EquipmentCatalogueEditor({
                     onChange={(e) =>
                       updateForm({ units_operational: e.target.value })
                     }
-                    className={`${field} font-mono tabular-nums ${
+                    className={`${field} tabular-nums ${
                       showErrors && errors.units_operational
-                        ? "border-[#B91C1C]"
+                        ? "border-status-alert"
                         : ""
                     }`}
                   />
                   {showErrors && errors.units_operational ? (
-                    <p className="text-[11px] font-medium text-[#B91C1C]">
+                    <p className="text-xs font-medium text-status-alert">
                       {errors.units_operational}
                     </p>
                   ) : (
-                    <p className="text-[11px] text-[#525866]">
+                    <p className="text-xs text-secondary-text">
                       Setting to 0 marks out of service and pauses affected
                       plans.
                     </p>
@@ -718,7 +718,7 @@ function EquipmentCatalogueEditor({
                 <div className="space-y-1.5 sm:col-span-2 lg:col-span-3">
                   <label htmlFor="equipment-note" className={labelCls}>
                     Maintenance note{" "}
-                    <span className="font-normal text-[#525866]">
+                    <span className="font-normal text-secondary-text">
                       (optional, max 500 chars)
                     </span>
                   </label>
@@ -735,12 +735,12 @@ function EquipmentCatalogueEditor({
                     }
                     className={`${field} resize-y ${
                       showErrors && errors.maintenance_note
-                        ? "border-[#B91C1C]"
+                        ? "border-status-alert"
                         : ""
                     }`}
                   />
                   {showErrors && errors.maintenance_note ? (
-                    <p className="text-[11px] font-medium text-[#B91C1C]">
+                    <p className="text-xs font-medium text-status-alert">
                       {errors.maintenance_note}
                     </p>
                   ) : null}
@@ -750,10 +750,10 @@ function EquipmentCatalogueEditor({
               {feedback ? (
                 <div
                   role={feedback.type === "error" ? "alert" : "status"}
-                  className={`flex items-start gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-medium ${
+                  className={`flex items-start gap-2 rounded-md border px-3.5 py-2.5 text-xs font-medium ${
                     feedback.type === "success"
-                      ? "border-[#86EFAC] bg-[#DCFCE7] text-[#15803D]"
-                      : "border-[#FCA5A5] bg-[#FEE2E2] text-[#B91C1C]"
+                      ? "border-brand/25 bg-surface-muted text-status-active"
+                      : "border-status-alert/35 bg-alert-soft text-status-alert"
                   }`}
                 >
                   {feedback.type === "success" ? (
@@ -765,14 +765,14 @@ function EquipmentCatalogueEditor({
                 </div>
               ) : null}
 
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E0D8] pt-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-4">
                 <div className="flex items-center gap-2 text-xs">
-                  <span className="text-[#525866]">Resulting status:</span>
+                  <span className="text-secondary-text">Resulting status:</span>
                   <span
-                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                    className={`inline-flex items-center gap-1 rounded px-2.5 py-0.5 text-xs font-semibold ${
                       previewAvailable
-                        ? "bg-[#DCFCE7] text-[#15803D]"
-                        : "bg-[#FEE2E2] text-[#B91C1C]"
+                        ? "bg-surface-muted text-status-active"
+                        : "bg-alert-soft text-status-alert"
                     }`}
                   >
                     {previewAvailable ? "Available" : "Out of Service"}
@@ -788,7 +788,7 @@ function EquipmentCatalogueEditor({
                       setShowErrors(false);
                       setFeedback(null);
                     }}
-                    className="rounded-xl border border-[#E2E0D8] bg-white px-3.5 py-2 text-xs font-semibold text-[#525866] transition hover:bg-[#F7F6F2] disabled:cursor-not-allowed disabled:opacity-40"
+                    className="rounded-md border border-hairline bg-surface px-3.5 py-2 text-xs font-semibold text-secondary-text transition hover:bg-canvas disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     Reset
                   </button>
@@ -879,8 +879,8 @@ export function CatalogueEditor({
   }
 
   return (
-    <details className="rounded-xl border border-[#E2E0D8] bg-white p-4 text-xs">
-      <summary className="cursor-pointer font-semibold text-[#1B4332]">
+    <details className="panel p-4 text-xs">
+      <summary className="cursor-pointer font-semibold text-brand">
         Add or edit a verified exercise
       </summary>
       <select

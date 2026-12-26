@@ -24,11 +24,9 @@ export function PlanTools() {
     ...exerciseOptions,
     enabled: manualOpen && t.restriction_data_confirmed,
   });
-  const available = getEligibleExercises(
-    catalogue.data ?? [],
-    equipmentInventory,
-    t,
-  );
+  const available = manualOpen
+    ? getEligibleExercises(catalogue.data ?? [], equipmentInventory, t)
+    : [];
 
   const pageSize = 10;
   const history = useInfiniteQuery({
@@ -37,7 +35,12 @@ export function PlanTools() {
     initialPageParam: 0,
     queryFn: ({ pageParam, signal }) =>
       api<WorkoutPlan[]>(
-        "/workouts/" + plan + "/versions?offset=" + pageParam + "&limit=" + (pageSize + 1),
+        "/workouts/" +
+          plan +
+          "/versions?offset=" +
+          pageParam +
+          "&limit=" +
+          (pageSize + 1),
         "GET",
         undefined,
         true,
@@ -81,19 +84,22 @@ export function PlanTools() {
   }
 
   return (
-    <div className="space-y-3 text-xs">
+    <div className="space-y-3 text-sm">
       {t.restriction_data_confirmed && (
         <details
           onToggle={(e) => setManualOpen(e.currentTarget.open)}
-          className="rounded-xl border border-[#E2E0D8] bg-white p-4"
+          className="panel p-4"
         >
-          <summary className="cursor-pointer font-semibold text-[#1B4332]">
+          <summary className="cursor-pointer font-semibold text-brand">
             Create manual draft
           </summary>
           {catalogue.isPending ? (
             <p role="status">Loading exercises…</p>
           ) : catalogue.isError ? (
-            <button className="btn-quiet" onClick={() => void catalogue.refetch()}>
+            <button
+              className="btn-quiet"
+              onClick={() => void catalogue.refetch()}
+            >
               Retry loading exercises
             </button>
           ) : available.length === 0 ? (
@@ -108,7 +114,7 @@ export function PlanTools() {
                   <label>
                     Minutes{" "}
                     <input
-                      className="rounded border p-1"
+                      className="rounded border border-hairline bg-canvas p-1"
                       name={"minutes" + (i + 1)}
                       type="number"
                       min="1"
@@ -133,14 +139,14 @@ export function PlanTools() {
               ))}
               <input
                 required
-                className="w-full rounded-lg border p-2"
+                className="field"
                 name="rationale"
                 placeholder="Trainer rationale"
                 maxLength={3000}
               />
               <button
                 disabled={saving}
-                className="rounded-lg bg-[#1B4332] px-3 py-2 font-semibold text-white"
+                className="btn"
               >
                 Save manual draft for review
               </button>
@@ -153,38 +159,40 @@ export function PlanTools() {
           onToggle={(e) => {
             setHistoryOpen(e.currentTarget.open);
           }}
-          className="rounded-xl border border-[#E2E0D8] bg-white p-4"
+          className="panel p-4"
         >
-          <summary className="cursor-pointer font-semibold text-[#1B4332]">
+          <summary className="cursor-pointer font-semibold text-brand">
             Compare workout versions
           </summary>
           <div className="mt-2 flex gap-3 overflow-x-auto">
             {history.isFetching && <p role="status">Loading history…</p>}
             {history.isError && <p role="alert">{history.error.message}</p>}
-            {history.data?.pages.flatMap((page) => page.slice(0, pageSize)).map((v) => (
-              <article
-                className="min-w-64 space-y-2 rounded-lg border border-[#E2E0D8] p-3"
-                key={v.version_id}
-              >
-                <strong>
-                  {v.version} &middot; {v.status} &middot; {v.source}
-                </strong>
-                <p>
-                  {v.ai_rationale} {v.revision_reason} {v.pause_reason}
-                </p>
-                {v.days.map((d) => (
-                  <div key={d.day_number}>
-                    <b>Day {d.day_number}</b>
-                    {d.exercises.map((ex) => (
-                      <p key={ex.id}>
-                        {ex.name} &middot; {ex.sets} × {ex.reps} &middot; RPE{" "}
-                        {ex.rpe} &middot; {ex.rest_seconds}s
-                      </p>
-                    ))}
-                  </div>
-                ))}
-              </article>
-            ))}
+            {history.data?.pages
+              .flatMap((page) => page.slice(0, pageSize))
+              .map((v) => (
+                <article
+                  className="min-w-64 space-y-2 rounded-md border border-hairline p-3"
+                  key={v.version_id}
+                >
+                  <strong>
+                    {v.version} &middot; {v.status} &middot; {v.source}
+                  </strong>
+                  <p>
+                    {v.ai_rationale} {v.revision_reason} {v.pause_reason}
+                  </p>
+                  {v.days.map((d) => (
+                    <div key={d.day_number}>
+                      <b>Day {d.day_number}</b>
+                      {d.exercises.map((ex) => (
+                        <p key={ex.id}>
+                          {ex.name} &middot; {ex.sets} × {ex.reps} &middot; RPE{" "}
+                          {ex.rpe} &middot; {ex.rest_seconds}s
+                        </p>
+                      ))}
+                    </div>
+                  ))}
+                </article>
+              ))}
             {history.hasNextPage && (
               <button
                 className="btn-quiet shrink-0"
@@ -198,7 +206,7 @@ export function PlanTools() {
         </details>
       )}
       {error && (
-        <p role="alert" className="text-[#B91C1C]">
+        <p role="alert" className="text-status-alert">
           {error}
         </p>
       )}

@@ -1,7 +1,9 @@
+from datetime import date as calendar_date
 from datetime import timedelta
+from types import SimpleNamespace
 
 from fastapi import HTTPException
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import load_only
 
 from app.models import Log, Plan, Version
@@ -86,9 +88,28 @@ def calendar(db, members):
     profiles = {t.id: t for t in members}
     if not profiles:
         return sessions
-    versions = {}
-    for tid, v in db.execute(
-        select(Plan.trainee_id, Version)
+    # One round trip for approved version snapshots and their recorded outcomes.
+    # Group by version so the large days JSON only crosses the wire once.
+    outcomes = func.json_agg(
+        func.json_build_object(
+            "id",
+            Log.id,
+            "day_number",
+            Log.day_number,
+            "day",
+            Log.scheduled_date,
+            "completion_status",
+            Log.completion_status,
+            "feedback",
+            Log.feedback,
+            "trainer_reviewed",
+            Log.trainer_reviewed,
+        )
+    ).filter(Log.id.is_not(None))
+    recorded = []
+    for tid, v, logs in db.execute(
+        select(Plan.trainee_id, Version, outcomes)
+        .select_from(Plan)
         .options(
             load_only(
                 Version.id,
@@ -99,11 +120,20 @@ def calendar(db, members):
             )
         )
         .join(Version, Version.plan_id == Plan.id)
+        .outerjoin(
+            Log,
+            (Log.plan_version_id == Version.id)
+            & (Log.trainee_id == Plan.trainee_id)
+            & (Log.scheduled_date <= today),
+        )
         .where(Plan.trainee_id.in_(profiles), Version.approved_at.is_not(None))
+        .group_by(Plan.trainee_id, Version.id)
     ):
-        versions[v.id] = v
+        recorded.extend((tid, v, item) for item in logs or ())
         start = local_date(v.approved_at)
-        stop = local_date(v.ended_at) if v.ended_at else today + timedelta(days=1)
+        stop = today + timedelta(days=1)
+        if v.ended_at:
+            stop = min(stop, local_date(v.ended_at))
         for offset in range(0, (stop - start).days, 7):
             for i, day in enumerate(v.days):
                 date = start + timedelta(days=offset + i * 7 // len(v.days))
@@ -111,33 +141,32 @@ def calendar(db, members):
                     sessions[tid][date] = (
                         event(profiles[tid], v, day, date) if date < today else None
                     )
-    if not versions:
-        return sessions
-    for log in db.scalars(
-        select(Log).where(
-            Log.trainee_id.in_(profiles), Log.plan_version_id.in_(versions)
-        )
-    ):
-        v = versions[log.plan_version_id]
-        sessions[log.trainee_id][log.scheduled_date] = event(
-            profiles[log.trainee_id],
+    for tid, v, item in recorded:
+        date = calendar_date.fromisoformat(item["day"])
+        sessions[tid][date] = event(
+            profiles[tid],
             v,
-            v.days[log.day_number - 1],
-            log.scheduled_date,
-            log,
+            v.days[item["day_number"] - 1],
+            date,
+            SimpleNamespace(**item),
         )
     return sessions
 
 
 def counts(entries):
-    total = len(entries)
     done = sum(bool(e and e["status"] == "Completed") for e in entries)
     missed = sum(bool(e and e["status"] == "Missed") for e in entries)
+    return totals(len(entries), done, missed)
+
+
+def totals(total, done, missed):
+    eligible = done + missed
     return {
         "scheduled": total,
         "completed": done,
         "missed": missed,
-        "adherence_pct": round(100 * done / total, 1) if total else 0,
+        "upcoming": total - eligible,
+        "adherence_pct": round(100 * done / eligible, 1) if eligible else None,
     }
 
 

@@ -1,10 +1,11 @@
 "use client";
 import { workspacePage } from "@/components/layout/AppShell";
+import { adherenceLabel } from "@/lib/schemas";
 
 import Link from "next/link";
 import { ProgressCharts } from "@/components/DeferredCharts";
 
-import { ArrowLeft, CheckCircle2, Flame } from "lucide-react";
+import { ArrowLeft, CheckCircle2 } from "lucide-react";
 
 import { StaggerItem, StaggerList } from "@/components/motion/MotionPrimitives";
 import { useCoachPlan } from "@/components/providers/CoachPlanProvider";
@@ -22,107 +23,93 @@ function TraineeProgressPage() {
   return (
     <>
       <div className="space-y-6">
-        <section className="rounded-2xl border border-[#E2E0D8] bg-white p-6">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#1B4332]">
-                Personal Adherence • {activeTrainee.trainee_id}
-              </span>
-              <h1 className="mt-1 text-xl font-bold tracking-tight text-[#14181F]">
-                My Training Progress
-              </h1>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3">
-              <div className="rounded-xl border border-[#E2E0D8] bg-[#F7F6F2] px-4 py-2.5">
-                <div className="text-[11px] font-medium text-[#525866]">
-                  My Adherence
-                </div>
-                <div className="text-xl font-bold tabular-nums text-[#15803D]">
-                  {activeTrainee.adherence_rate}%
-                </div>
-              </div>
-              <div className="rounded-xl border border-[#E2E0D8] bg-[#F7F6F2] px-4 py-2.5">
-                <div className="text-[11px] font-medium text-[#525866]">
-                  Current Streak
-                </div>
-                <div className="flex items-center gap-1 text-xl font-bold tabular-nums text-[#14181F]">
-                  <Flame className="h-4 w-4 text-[#D97706]" />
-                  {activeTrainee.streak_days}d
-                </div>
-              </div>
-              <div className="rounded-xl border border-[#E2E0D8] bg-[#F7F6F2] px-4 py-2.5">
-                <div className="text-[11px] font-medium text-[#525866]">
-                  Logged Sessions
-                </div>
-                <div className="text-xl font-bold tabular-nums text-[#14181F]">
-                  {myCompleted}{" "}
-                  <span className="text-sm font-medium text-[#B91C1C]">
-                    / {myMissed} missed
-                  </span>
-                </div>
-              </div>
-            </div>
+        <section className="profile-header">
+        <div>
+          <span className="eyebrow">Personal adherence · {activeTrainee.trainee_id}</span>
+          <h1 className="page-title mt-1">My training progress</h1>
+        </div>
+        <div className="profile-stats sm:grid-cols-[auto_auto_auto]">
+          <div>
+            Adherence
+            <strong>{adherenceLabel(activeTrainee.adherence_rate)}</strong>
           </div>
-        </section>
+          <div>
+            Current streak
+            <strong>{activeTrainee.streak_days}d</strong>
+          </div>
+          <div>
+            Logged sessions
+            <strong>
+              {myCompleted}{" "}
+              <span className="text-sm font-medium text-status-alert">
+                / {myMissed} missed
+              </span>
+            </strong>
+          </div>
+        </div>
+      </section>
 
         {/* Personal Weekly Charts */}
-        <ProgressCharts weeklyAdherence={weeklyAdherence} />
+        {weeklyAdherence.some((w) => w.scheduled) ? (
+          <ProgressCharts weeklyAdherence={weeklyAdherence} />
+        ) : (
+          <p className="panel p-5 text-sm text-secondary-text">No workouts scheduled in the last six weeks.</p>
+        )}
 
         {/* Personal Session History Only */}
-        <section className="rounded-2xl border border-[#E2E0D8] bg-white p-6">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E0D8] pb-4">
+        <section className="panel p-4 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-4">
             <div>
-              <h2 className="text-base font-bold text-[#14181F]">
-                My Session History
+              <h2 className="text-base font-bold text-ink">
+                Session history
               </h2>
-              <p className="text-xs text-[#525866]">
-                Showing only your personal check-ins for{" "}
+              <p className="text-xs text-secondary-text">
+                Your check-ins for{" "}
                 {activeTrainee.trainee_id}.
               </p>
             </div>
             <Link
               href="/trainee"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1B4332] hover:underline"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand hover:underline"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              <span>Back to Active Workout</span>
+              <span>Back to workout</span>
             </Link>
           </div>
 
-          <StaggerList className="mt-4 space-y-3">
+          <StaggerList className="divide-y divide-hairline">
             {myLogs.length === 0 && (
-              <p className="text-sm text-[#525866]">No session history yet.</p>
+              <p className="text-sm text-secondary-text">No sessions logged yet.</p>
             )}
             {myLogs.map((log) => (
               <StaggerItem
                 key={log.id}
-                className="flex flex-col gap-2 rounded-xl border border-[#E2E0D8] bg-[#F7F6F2]/60 p-4 sm:flex-row sm:items-center sm:justify-between"
+                className="flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded bg-white px-2 py-0.5 font-mono text-xs font-bold text-[#14181F]">
+                    <span className="text-sm font-semibold text-ink">
                       {log.day_label} • {log.plan_version}
                     </span>
                     <span
-                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                      className={`rounded px-2.5 py-0.5 text-xs font-semibold ${
                         log.status === "Completed"
-                          ? "bg-[#DCFCE7] text-[#15803D]"
-                          : "bg-[#FEE2E2] text-[#B91C1C]"
+                          ? "bg-surface-muted text-status-active"
+                          : "bg-alert-soft text-status-alert"
                       }`}
                     >
                       {log.status}
                     </span>
                   </div>
-                  <div className="mt-1.5 flex flex-wrap items-center gap-3 text-xs text-[#525866]">
-                    <span className="font-mono tabular-nums">{log.date}</span>
-                    <span className="font-mono tabular-nums">
+                  <div className="mt-1.5 flex flex-wrap items-center gap-3 text-xs text-secondary-text">
+                    <span className="tabular-nums">{log.date}</span>
+                    <span className="tabular-nums">
                       {log.completed_exercises}/{log.total_exercises} exercises
                     </span>
                     {log.feedback ? (
                       <span>
                         Load:{" "}
-                        <strong className="text-[#14181F]">
+                        <strong className="text-ink">
                           {log.feedback.difficulty_rating}
                         </strong>
                       </span>
@@ -132,13 +119,13 @@ function TraineeProgressPage() {
 
                 <div>
                   {log.trainer_reviewed ? (
-                    <span className="inline-flex items-center gap-1 rounded-lg bg-[#E8F1EC] px-3 py-1.5 text-xs font-semibold text-[#1B4332]">
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-brand">
                       <CheckCircle2 className="h-3.5 w-3.5" />
-                      Coach Reviewed
+                      Coach reviewed
                     </span>
                   ) : (
-                    <span className="rounded-lg bg-[#FEF3C7] px-3 py-1.5 text-xs font-semibold text-[#D97706]">
-                      Awaiting Coach Review
+                    <span className="text-xs font-semibold text-status-draft">
+                      Awaiting coach review
                     </span>
                   )}
                 </div>

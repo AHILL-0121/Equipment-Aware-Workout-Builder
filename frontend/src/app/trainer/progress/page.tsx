@@ -1,194 +1,391 @@
 "use client";
-import { workspacePage } from "@/components/layout/AppShell";
-
+import { useState, useEffect, useRef } from "react";
+import { useQuery, keepPreviousData } from "@tanstack/react-query";
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  AlertTriangle,
+  Search,
+  CheckCircle2,
+} from "lucide-react";
 import Link from "next/link";
 import { ProgressCharts } from "@/components/DeferredCharts";
-
-import { AlertTriangle, ArrowUpRight, CheckCircle2 } from "lucide-react";
-
-import {
-  StaggerItem,
-  StaggerList,
-  TactileButton,
-} from "@/components/motion/MotionPrimitives";
+import { workspacePage } from "@/components/layout/AppShell";
 import { useCoachPlan } from "@/components/providers/CoachPlanProvider";
+import {
+  defaults,
+  progressOptions,
+  type ProgressReport,
+} from "@/lib/trainerProgress";
+import { Comparison, Summary, dateLabel } from "./Overview";
 
-function TrainerProgressPage() {
-  const { weeklyAdherence, sessionLogs, trainees, markFeedbackReviewed } =
-    useCoachPlan();
-
-  const totalCompleted = weeklyAdherence.reduce(
-    (sum, item) => sum + item.completed,
-    0,
-  );
-  const scheduled = weeklyAdherence.reduce(
-    (sum, item) => sum + item.scheduled,
-    0,
-  );
-  const overallAdherence = scheduled
-    ? Math.round((100 * totalCompleted) / scheduled)
-    : 0;
-  const totalMissed = weeklyAdherence.reduce(
-    (sum, item) => sum + item.missed,
-    0,
-  );
-
-  const unreviewedCount = sessionLogs.filter(
-    (l) => !l.trainer_reviewed && l.feedback,
-  ).length;
-
+function History({
+  report,
+  changePage,
+  individual,
+}: {
+  report: ProgressReport;
+  changePage: (page: number) => void;
+  individual: boolean;
+}) {
+  const { markFeedbackReviewed, setActiveTraineeId } = useCoachPlan();
+  const [busy, setBusy] = useState("");
+  async function review(id: string) {
+    setBusy(id);
+    try {
+      await markFeedbackReviewed(id);
+    } finally {
+      setBusy("");
+    }
+  }
+  const pages = Math.ceil(report.total / report.size);
   return (
-    <>
-      <div className="space-y-6">
-        <section className="rounded-2xl border border-[#E2E0D8] bg-white p-6">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#1B4332]">
-                Training overview
-              </span>
-              <h1 className="mt-1 text-xl font-bold tracking-tight text-[#14181F]">
-                Progress and feedback
-              </h1>
-            </div>
-
-            <div className="flex flex-wrap gap-3">
-              <div className="rounded-xl border border-[#E2E0D8] bg-[#F7F6F2] px-4 py-2.5">
-                <div className="text-[11px] font-medium text-[#525866]">
-                  6-Week Adherence
-                </div>
-                <div className="text-xl font-bold tabular-nums text-[#15803D]">
-                  {overallAdherence}%
-                </div>
-              </div>
-              <div className="rounded-xl border border-[#E2E0D8] bg-[#F7F6F2] px-4 py-2.5">
-                <div className="text-[11px] font-medium text-[#525866]">
-                  Completed / Missed
-                </div>
-                <div className="text-xl font-bold tabular-nums text-[#14181F]">
-                  {totalCompleted}{" "}
-                  <span className="text-sm font-medium text-[#B91C1C]">
-                    / {totalMissed}
-                  </span>
-                </div>
-              </div>
-              <div className="rounded-xl border border-[#E2E0D8] bg-[#F7F6F2] px-4 py-2.5">
-                <div className="text-[11px] font-medium text-[#525866]">
-                  Pending Feedback
-                </div>
-                <div className="text-xl font-bold tabular-nums text-[#D97706]">
-                  {unreviewedCount}
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <ProgressCharts weeklyAdherence={weeklyAdherence} />
-
-        {/* Trainer Review Queue */}
-        <section className="rounded-2xl border border-[#E2E0D8] bg-white p-6">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E0D8] pb-4">
-            <div>
-              <h2 className="text-base font-bold text-[#14181F]">
-                Session history
-              </h2>
-              <p className="text-xs text-[#525866]">
-                Inspect joint discomfort alerts and mark feedback reviewed.
-              </p>
-            </div>
-            <Link
-              href="/trainer/builder"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#1B4332] hover:underline"
-            >
-              <span>Adjust Plans in Builder</span>
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-
-          <StaggerList className="mt-4 space-y-3">
-            {sessionLogs.length === 0 && (
-              <p className="text-sm text-[#525866]">No session history yet.</p>
-            )}
-            {sessionLogs.map((log) => {
-              const trainee = trainees.find(
-                (t) => t.trainee_id === log.trainee_id,
-              );
-              const hasJointFlag =
-                log.feedback && log.feedback.joint_discomfort !== "none";
-
-              return (
-                <StaggerItem
-                  key={log.id}
-                  className="flex flex-col gap-3 rounded-xl border border-[#E2E0D8] bg-[#F7F6F2]/60 p-4 sm:flex-row sm:items-center sm:justify-between"
-                >
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-xs font-bold text-[#14181F]">
-                        {trainee?.name ?? log.trainee_id} ({log.trainee_id})
-                      </span>
-                      <span className="rounded bg-white px-2 py-0.5 font-mono text-[11px] text-[#525866]">
-                        {log.day_label} • {log.plan_version}
-                      </span>
-                      <span
-                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                          log.status === "Completed"
-                            ? "bg-[#DCFCE7] text-[#15803D]"
-                            : "bg-[#FEE2E2] text-[#B91C1C]"
-                        }`}
-                      >
-                        {log.status}
-                      </span>
-                      {hasJointFlag ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#FEF3C7] px-2.5 py-0.5 text-[11px] font-semibold text-[#D97706]">
-                          <AlertTriangle className="h-3 w-3" />
-                          {log.feedback?.joint_discomfort}
-                        </span>
-                      ) : null}
-                    </div>
-
-                    <div className="mt-1.5 flex flex-wrap items-center gap-3 text-xs text-[#525866]">
-                      <span className="font-mono tabular-nums">{log.date}</span>
-                      <span className="font-mono tabular-nums">
-                        {log.completed_exercises}/{log.total_exercises}{" "}
-                        exercises
-                      </span>
-                      {log.feedback ? (
-                        <span>
-                          Load:{" "}
-                          <strong className="text-[#14181F]">
-                            {log.feedback.difficulty_rating}
-                          </strong>{" "}
-                          • {log.feedback.note_category}{" "}
-                          {log.feedback.request_alternative &&
-                            " / Alternative requested"}
-                        </span>
-                      ) : null}
-                    </div>
-                  </div>
-
-                  <div>
-                    {!log.feedback ? null : log.trainer_reviewed ? (
-                      <span className="inline-flex items-center gap-1 rounded-lg bg-[#E8F1EC] px-3 py-1.5 text-xs font-semibold text-[#1B4332]">
-                        <CheckCircle2 className="h-3.5 w-3.5" />
-                        Reviewed
-                      </span>
-                    ) : (
-                      <TactileButton
-                        onClick={() => markFeedbackReviewed(log.id)}
-                        className="rounded-lg bg-[#14181F] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1B4332]"
-                      >
-                        Mark Reviewed
-                      </TactileButton>
-                    )}
-                  </div>
-                </StaggerItem>
-              );
-            })}
-          </StaggerList>
-        </section>
+    <section className="panel p-5" aria-label="Session history">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="font-bold">
+          Session history{" "}
+          <span className="ml-1 text-sm font-medium text-secondary-text">
+            ({report.total})
+          </span>
+        </h2>
+        <Link
+          onClick={() => {
+            if (individual) setActiveTraineeId(report.trainees[0].trainee_id);
+          }}
+          className="inline-flex gap-1 text-sm text-brand font-bold"
+          href="/trainer/builder"
+        >
+          Edit in workout builder
+          <ArrowUpRight size={16} />
+        </Link>
       </div>
-    </>
+      {!report.history.length && (
+        <p className="mt-3 text-sm text-secondary-text">
+          No completed or missed sessions for these dates.
+        </p>
+      )}
+      <div className="mt-4 divide-y divide-hairline border-t border-hairline">
+        {report.history.map((h) => {
+          const f = h.feedback,
+            done = h.status === "Completed";
+          return (
+            <article
+              key={h.id}
+              className="flex flex-wrap items-center justify-between gap-3 py-4 text-[13px]"
+            >
+              <div className="min-w-0 flex-1 basis-64">
+                <div className="flex flex-wrap items-center gap-2">
+                  <time
+                    dateTime={h.date}
+                    className="font-semibold text-secondary-text"
+                  >
+                    {dateLabel(h.date)}
+                  </time>
+                  {!individual && (
+                    <b className="text-sm">
+                      {h.name} · {h.trainee_id}
+                    </b>
+                  )}
+                  <span
+                    className={
+                      "rounded px-2.5 py-1 font-semibold " +
+                      (done
+                        ? "bg-surface-muted text-brand"
+                        : "bg-alert-soft text-status-alert")
+                    }
+                  >
+                    {h.status}
+                  </span>
+                  {f && f.joint_discomfort !== "none" && (
+                    <span className="inline-flex items-center gap-1 font-bold text-status-draft">
+                      <AlertTriangle size={14} />
+                      Joint discomfort ·{" "}
+                      {f.joint_discomfort.replaceAll("_", " ")}
+                    </span>
+                  )}
+                </div>
+                <details className="mt-2 text-secondary-text">
+                  <summary>
+                    {h.day_label} · Plan {h.plan_version} ·{" "}
+                    {done ? h.exercises.length : 0}/{h.exercises.length}{" "}
+                    exercises
+                  </summary>
+                  <p className="mt-2">
+                    Planned exercises · {h.exercises.join(", ")}
+                  </p>
+                  <p className="mt-1">
+                    Completion is recorded for the whole workout.
+                  </p>
+                </details>
+                {f && (
+                  <p className="mt-2 leading-relaxed">
+                    <b>Trainee feedback</b> ·{" "}
+                    {f.difficulty_rating.replaceAll("_", " ")} ·{" "}
+                    {f.note_category.replaceAll("_", " ")}
+                    {f.request_alternative && " · Alternative requested"}
+                  </p>
+                )}
+              </div>
+              {f &&
+                (h.trainer_reviewed ? (
+                  <span className="inline-flex items-center gap-1 text-brand font-bold">
+                    <CheckCircle2 size={16} />
+                    Reviewed by trainer
+                  </span>
+                ) : (
+                  <button
+                    disabled={!!busy}
+                    className="btn"
+                    onClick={() => review(h.id)}
+                  >
+                    {busy === h.id ? "Saving…" : "Mark reviewed"}
+                  </button>
+                ))}
+            </article>
+          );
+        })}
+      </div>
+      {pages > 1 && (
+        <div className="flex items-center justify-between border-t border-hairline pt-4 text-xs font-semibold">
+          <button
+            className="btn-quiet"
+            disabled={report.page <= 1}
+            onClick={() => changePage(report.page - 1)}
+          >
+            Previous
+          </button>
+          <span>
+            Page {report.page} of {pages}
+          </span>
+          <button
+            className="btn-quiet"
+            disabled={report.page >= pages}
+            onClick={() => changePage(report.page + 1)}
+          >
+            Next
+          </button>
+        </div>
+      )}
+    </section>
   );
 }
 
-export default workspacePage(TrainerProgressPage);
+function TrainerProgressPage() {
+  const { currentUser } = useCoachPlan();
+  const [filters, setFilters] = useState(defaults);
+  const historySection = useRef<HTMLDivElement>(null);
+  const [search, setSearch] = useState("");
+  const [custom, setCustom] = useState({ start: "", end: "" });
+  const individual = !!filters.trainee_id;
+  useEffect(() => {
+    const q = search.trim();
+    if (q === filters.q || individual) return;
+    const timer = setTimeout(
+      () => setFilters((old) => ({ ...old, q, page: 1 })),
+      230,
+    );
+    return () => clearTimeout(timer);
+  }, [search, filters.q, individual]);
+  const valid =
+    filters.period !== "custom" ||
+    !!(
+      filters.start &&
+      filters.end &&
+      filters.start <= filters.end &&
+      Date.parse(filters.end) - Date.parse(filters.start) <= 3660 * 86400000
+    );
+  const query = useQuery({
+    ...progressOptions(currentUser!.userId, filters),
+    enabled: valid,
+    placeholderData: keepPreviousData,
+  });
+  const data = query.data;
+  // Preserve the charts and table while paging within the same selection.
+  const loading =
+    query.isPending ||
+    (query.isPlaceholderData &&
+      (data?.filters.trainee_id !== filters.trainee_id ||
+        data.filters.period !== filters.period ||
+        data.filters.start !== filters.start ||
+        data.filters.end !== filters.end ||
+        data.filters.q !== filters.q));
+  const choices = data?.choices ?? [];
+  function select(trainee_id: string) {
+    setSearch("");
+    setFilters((old) => ({ ...old, trainee_id, page: 1, q: "" }));
+  }
+  function setPeriod(period: string) {
+    const range =
+      period === "custom"
+        ? {
+            start: custom.start || data?.start || "",
+            end: custom.end || data?.end || "",
+          }
+        : { start: "", end: "" };
+    if (period === "custom") setCustom(range);
+    setFilters((old) => ({ ...old, period, ...range, page: 1 }));
+  }
+  const onPage = (page: number) => {
+    setFilters((old) => ({ ...old, page }));
+    historySection.current?.scrollIntoView({ block: "start" });
+  };
+  return (
+    <div className="space-y-4">
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <div className="eyebrow mb-1">Training overview</div>
+          <h1 className="page-title">Progress and feedback</h1>
+        </div>
+        {individual && (
+          <button className="btn-quiet" onClick={() => select("")}>
+            <ArrowLeft size={16} />
+            All trainees
+          </button>
+        )}
+      </header>
+      <section className="space-y-2" aria-label="Progress filters">
+        <div className="flex flex-wrap items-end gap-3">
+          {!individual && (
+            <label className="min-w-0 grow basis-52">
+              <span className="sr-only">Search trainee names</span>
+              <span className="relative block">
+                <Search
+                  size={16}
+                  className="absolute top-3.5 left-3 text-secondary-text"
+                />
+                <input
+                  className="field !pl-9"
+                  type="search"
+                  maxLength={100}
+                  value={search}
+                  placeholder="Search trainee names"
+                  onChange={(e) => setSearch(e.target.value)}
+                />
+              </span>
+            </label>
+          )}
+          <label className="min-w-0 grow basis-52">
+            <span className="sr-only">Trainee</span>
+            <select
+              aria-label="Trainee"
+              className="field"
+              value={filters.trainee_id}
+              onChange={(e) => select(e.target.value)}
+            >
+              <option value="">All trainees</option>
+              {choices.map((t) => (
+                <option
+                  key={t.trainee_id}
+                  value={t.trainee_id}
+                  disabled={!t.is_active}
+                >
+                  {t.name} · {t.trainee_id}
+                  {!t.is_active && " (inactive)"}
+                </option>
+              ))}
+            </select>
+          </label>
+          <select
+            className="field !w-auto grow basis-40"
+            aria-label="Date range"
+            value={filters.period}
+            onChange={(e) => setPeriod(e.target.value)}
+          >
+            <option value="7d">Last 7 days</option>
+            <option value="30d">Last 30 days</option>
+            <option value="6w">Last 6 weeks</option>
+            <option value="all">All time</option>
+            <option value="custom">Custom dates</option>
+          </select>
+        </div>
+        {filters.period === "custom" && (
+          <div className="flex flex-wrap gap-3">
+            {(["start", "end"] as const).map((k) => (
+              <label className="flex-1 min-w-36 text-xs font-bold" key={k}>
+                {k === "start" ? "From" : "Through"}
+                <input
+                  className="field mt-1"
+                  type="date"
+                  value={custom[k]}
+                  onChange={(e) => {
+                    const range = { ...custom, [k]: e.target.value };
+                    setCustom(range);
+                    setFilters((old) => ({ ...old, ...range, page: 1 }));
+                  }}
+                />
+              </label>
+            ))}
+          </div>
+        )}
+        <p className="text-xs text-secondary-text" role="status">
+          {!valid
+            ? "Choose a start and end date in order, up to ten years apart."
+            : loading
+              ? "Loading progress…"
+              : data
+                ? dateLabel(data.start) +
+                  " – " +
+                  dateLabel(data.end) +
+                  " · Upcoming includes unlogged sessions today and future dates in this range."
+                : ""}
+        </p>
+      </section>
+      {valid &&
+        (query.isError ? (
+          <div className="panel p-5 text-sm" role="alert">
+            Couldn’t load these results.{" "}
+            <button className="btn-quiet" onClick={() => query.refetch()}>
+              Retry
+            </button>
+          </div>
+        ) : loading || !data ? (
+          <div
+            role="status"
+            aria-label="Loading progress"
+            className="space-y-4 animate-pulse"
+          >
+            <div className="panel h-32" />
+            <div className="panel h-64" />
+          </div>
+        ) : !data.trainees.length ? (
+          <p className="panel p-6 text-sm">
+            {filters.q ? "No matching trainees." : "No trainees assigned yet."}
+          </p>
+        ) : (
+          <>
+            <Summary report={data} individual={individual} />
+            {!individual && (
+              <Comparison people={data.trainees} select={select} />
+            )}
+            {data.summary.scheduled ? (
+              <ProgressCharts weeklyAdherence={data.weekly} />
+            ) : (
+              <p className="panel p-6 text-sm text-secondary-text">
+                No workouts scheduled in this period. Charts will appear when
+                workouts are scheduled.
+              </p>
+            )}
+            <div
+              ref={historySection}
+              className="scroll-mt-24"
+              aria-busy={query.isPlaceholderData}
+            >
+              {query.isPlaceholderData ? (
+                <div role="status" className="panel animate-pulse h-96 p-5">
+                  Loading sessions…
+                </div>
+              ) : (
+                <History
+                  report={data}
+                  individual={individual}
+                  changePage={onPage}
+                />
+              )}
+            </div>
+          </>
+        ))}
+    </div>
+  );
+}
+
+export default workspacePage(TrainerProgressPage, { independent: true });

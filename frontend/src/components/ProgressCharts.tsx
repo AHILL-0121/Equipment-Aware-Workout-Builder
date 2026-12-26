@@ -1,144 +1,153 @@
 "use client";
-import { ClipboardList, TrendingUp } from "lucide-react";
-import type { WeeklyAdherencePoint } from "@/lib/schemas";
 import {
-  Area,
-  AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
+  Legend,
+  Line,
+  LineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
+import type { WeeklyAdherencePoint } from "@/lib/schemas";
+
+const tick = { fill: "#60675F", fontSize: 12 };
+const tooltip = { border: "1px solid #D2D6C9", borderRadius: 4, fontSize: 13 };
 export default function ProgressCharts({
-  weeklyAdherence,
+  weeklyAdherence: data,
 }: {
   weeklyAdherence: WeeklyAdherencePoint[];
 }) {
-  if (!weeklyAdherence.some((w) => w.scheduled))
-    return (
-      <div className="panel p-6">
-        <h2 className="font-bold">Weekly progress</h2>
-        <p className="mt-1 text-sm text-secondary-text">
-          Charts will appear here after the first scheduled sessions.
-        </p>
-      </div>
-    );
+  const eligible = data.some((w) => w.adherence_pct !== null);
+  const x = (
+    <XAxis
+      dataKey="week"
+      tick={tick}
+      axisLine={false}
+      tickLine={false}
+      minTickGap={12}
+      padding={{ left: 12, right: 20 }}
+    />
+  );
   return (
-    <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-      <div className="rounded-2xl border border-[#E2E0D8] bg-white p-5 sm:p-6">
-        <div className="mb-4 flex items-center justify-between">
-          <div>
-            <h2 className="text-sm font-bold text-[#14181F]">
-              Completed and missed sessions
-            </h2>
-            <p className="text-xs text-[#525866]">
-              Weekly totals for approved workouts
-            </p>
-          </div>
-          <ClipboardList className="h-4 w-4 text-[#1B4332]" />
-        </div>
-
-        <div className="h-64 w-full">
+    <section
+      className="grid gap-4 lg:grid-cols-2"
+      aria-label="Weekly performance"
+    >
+      <div className="panel min-w-0 p-4 sm:p-5">
+        <h2 className="font-bold">Weekly sessions</h2>
+        <p className="mt-1 mb-4 text-[13px] text-secondary-text">
+          Each date marks the start of a week.
+        </p>
+        <div className="h-56 text-[13px]">
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={weeklyAdherence} barGap={6}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#E2E0D8" />
-              <XAxis
-                dataKey="week"
-                tick={{ fill: "#525866", fontSize: 12 }}
-                axisLine={{ stroke: "#E2E0D8" }}
+            <BarChart
+              data={data}
+              barGap={3}
+              maxBarSize={24}
+              margin={{ right: 12, top: 8 }}
+            >
+              <CartesianGrid
+                vertical={false}
+                strokeDasharray="2 4"
+                stroke="#D2D6C9"
               />
+              {x}
               <YAxis
+                tick={tick}
                 allowDecimals={false}
-                tick={{ fill: "#525866", fontSize: 12 }}
-                axisLine={{ stroke: "#E2E0D8" }}
+                width={32}
+                axisLine={false}
+                tickLine={false}
               />
               <Tooltip
-                contentStyle={{
-                  backgroundColor: "#14181F",
-                  border: "none",
-                  borderRadius: "10px",
-                  color: "#F7F6F2",
-                  fontSize: "12px",
-                }}
+                contentStyle={tooltip}
+                cursor={{ fill: "#F6F4ED" }}
+                labelFormatter={(_, items) =>
+                  items.length
+                    ? items[0].payload.week +
+                      " · " +
+                      items[0].payload.scheduled +
+                      " scheduled"
+                    : ""
+                }
               />
+              <Legend iconType="circle" iconSize={8} />
               <Bar
-                dataKey="completed"
+                isAnimationActive={false}
                 name="Completed"
-                fill="#1B4332"
-                radius={[6, 6, 0, 0]}
+                dataKey="completed"
+                fill="#34654A"
+                radius={[2, 2, 0, 0]}
               />
               <Bar
-                dataKey="missed"
+                isAnimationActive={false}
                 name="Missed"
-                fill="#B91C1C"
-                radius={[6, 6, 0, 0]}
+                dataKey="missed"
+                fill="#993D30"
+                radius={[2, 2, 0, 0]}
+              />
+              <Bar
+                isAnimationActive={false}
+                name="Upcoming"
+                dataKey="upcoming"
+                fill="#98702F"
+                radius={[2, 2, 0, 0]}
               />
             </BarChart>
           </ResponsiveContainer>
         </div>
       </div>
-
-      <div className="rounded-2xl border border-[#E2E0D8] bg-white p-5 sm:p-6">
-        <div className="mb-4 flex items-center justify-between">
-          <div>
-            <h2 className="text-sm font-bold text-[#14181F]">
-              Weekly adherence
-            </h2>
-            <p className="text-xs text-[#525866]">
-              Percentage of scheduled sessions completed
+      <div className="panel min-w-0 p-4 sm:p-5">
+        <h2 className="font-bold">Weekly adherence</h2>
+        <p className="mt-1 mb-4 text-[13px] text-secondary-text">
+          Completed sessions as a share of all completed and missed sessions.
+        </p>
+        <div className="h-56 text-[13px]">
+          {eligible ? (
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={data} margin={{ right: 12, top: 8 }}>
+                <CartesianGrid
+                  vertical={false}
+                  strokeDasharray="2 4"
+                  stroke="#D2D6C9"
+                />
+                {x}
+                <YAxis
+                  tick={tick}
+                  domain={[0, 100]}
+                  unit="%"
+                  width={46}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <Tooltip
+                  contentStyle={tooltip}
+                  filterNull={false}
+                  formatter={(value) =>
+                    value == null ? "No activity" : value + "%"
+                  }
+                />
+                <Legend iconType="plainline" />
+                <Line
+                  type="linear"
+                  connectNulls={false}
+                  name="Adherence"
+                  dataKey="adherence_pct"
+                  stroke="#34654A"
+                  strokeWidth={2.5}
+                  isAnimationActive={false}
+                  dot={{ r: 3, strokeWidth: 2 }}
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          ) : (
+            <p className="grid h-full place-items-center text-secondary-text">
+              No eligible sessions in this period.
             </p>
-          </div>
-          <TrendingUp className="h-4 w-4 text-[#15803D]" />
-        </div>
-
-        <div className="h-64 w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={weeklyAdherence}>
-              <defs>
-                <linearGradient
-                  id="trainerAdherenceGrad"
-                  x1="0"
-                  y1="0"
-                  x2="0"
-                  y2="1"
-                >
-                  <stop offset="5%" stopColor="#15803D" stopOpacity={0.28} />
-                  <stop offset="95%" stopColor="#15803D" stopOpacity={0.02} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="#E2E0D8" />
-              <XAxis
-                dataKey="week"
-                tick={{ fill: "#525866", fontSize: 12 }}
-                axisLine={{ stroke: "#E2E0D8" }}
-              />
-              <YAxis
-                domain={[0, 100]}
-                tick={{ fill: "#525866", fontSize: 12 }}
-                axisLine={{ stroke: "#E2E0D8" }}
-              />
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: "#14181F",
-                  border: "none",
-                  borderRadius: "10px",
-                  color: "#F7F6F2",
-                  fontSize: "12px",
-                }}
-              />
-              <Area
-                type="monotone"
-                dataKey="adherence_pct"
-                name="Adherence %"
-                stroke="#15803D"
-                strokeWidth={2.5}
-                fill="url(#trainerAdherenceGrad)"
-              />
-            </AreaChart>
-          </ResponsiveContainer>
+          )}
         </div>
       </div>
     </section>

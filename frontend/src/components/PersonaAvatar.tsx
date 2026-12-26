@@ -30,17 +30,17 @@ export function PersonaAvatar({
         : size === "lg"
           ? "h-16 w-16 text-base"
           : size === "banner"
-            ? "h-24 w-24 sm:h-28 sm:w-28 text-lg"
+            ? "h-16 w-16 sm:h-20 sm:w-20 text-lg"
             : "h-20 w-20 text-lg";
 
   const showImg = Boolean(src) && !imgError;
 
   return (
     <div
-      className={`relative shrink-0 overflow-hidden rounded-xl border border-[#E2E0D8] ${dims} ${
+      className={`relative shrink-0 overflow-hidden rounded-md border border-hairline ${dims} ${
         accent === "emerald"
-          ? "bg-[#1B4332] text-[#F7F6F2]"
-          : "bg-[#14181F] text-[#F7F6F2]"
+          ? "bg-brand text-canvas"
+          : "bg-ink text-canvas"
       } flex flex-col items-center justify-center font-semibold tracking-wide`}
     >
       {showImg ? (
@@ -55,7 +55,7 @@ export function PersonaAvatar({
               : size === "md"
                 ? "48px"
                 : size === "banner"
-                  ? "112px"
+                  ? "80px"
                   : size === "lg" ? "64px" : "80px"
           }
           onError={() => setImgError(true)}

@@ -19,7 +19,6 @@ import {
   RotateCcw,
   ShieldAlert,
   ShieldCheck,
-  Sparkles,
   Trash2,
 } from "lucide-react";
 
@@ -242,9 +241,9 @@ function Builder() {
     <>
       <div className="space-y-6">
         <h1 className="page-title">Workout builder</h1>
-        <section className="rounded-2xl border border-[#E2E0D8] bg-white p-5">
+        <section className="panel p-5">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex items-center gap-3.5">
+            <div className="flex min-w-0 flex-col items-start gap-3 sm:flex-row sm:items-center">
               <PersonaAvatar
                 src={getProfileImage("trainee", activeTrainee.gender)}
                 alt={`${activeTrainee.name} (${activeTrainee.gender}) trainee profile`}
@@ -253,12 +252,12 @@ function Builder() {
                 size="md"
                 accent="emerald"
               />
-              <div>
+              <div className="min-w-0 max-w-full">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#1B4332]">
+                  <span className="eyebrow">
                     Training profile
                   </span>
-                  <span className="rounded bg-[#F7F6F2] px-2 py-0.5 font-mono text-[11px] text-[#525866]">
+                  <span className="rounded bg-canvas px-2 py-0.5 text-xs text-secondary-text">
                     {GOAL_LABELS[activeTrainee.goals].split(" ")[0]} •{" "}
                     {activeTrainee.experience_level}
                   </span>
@@ -268,7 +267,7 @@ function Builder() {
                     aria-label="Select trainee for workout builder"
                     value={activeTrainee.trainee_id}
                     onChange={(e) => handleTraineeChange(e.target.value)}
-                    className="rounded-lg border border-[#E2E0D8] bg-[#F7F6F2] px-2.5 py-1 text-sm font-bold text-[#14181F] outline-none focus:border-[#1B4332]"
+                    className="field sm:w-auto font-semibold"
                   >
                     {trainees.map((t) => (
                       <option key={t.trainee_id} value={t.trainee_id}>
@@ -287,15 +286,14 @@ function Builder() {
                   {sourceInfo ? (
                     <span
                       title={sourceInfo.description}
-                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider ${
+                      className={`inline-flex items-center gap-1 rounded px-2.5 py-0.5 text-xs font-bold ${
                         sourceInfo.tone === "ml"
-                          ? "bg-[#E0E7FF] text-[#3730A3]"
+                          ? "bg-surface-muted text-brand"
                           : sourceInfo.tone === "manual"
-                            ? "bg-[#F3F4F6] text-[#374151]"
-                            : "bg-[#FEF3C7] text-[#92400E]"
+                            ? "bg-canvas text-ink"
+                            : "bg-draft-soft text-status-draft"
                       }`}
                     >
-                      <Sparkles className="h-3 w-3" />
                       {sourceInfo.label}
                     </span>
                   ) : null}
@@ -304,9 +302,9 @@ function Builder() {
             </div>
 
             <div className="flex flex-wrap items-center gap-3 text-xs">
-              <div className="rounded-xl border border-[#E2E0D8] bg-[#F7F6F2] px-3 py-2">
-                <span className="text-[#525866]">Published plan · </span>
-                <span className="font-mono font-semibold text-[#14181F]">
+              <div className="text-sm">
+                <span className="text-secondary-text">Published plan · </span>
+                <span className="font-mono font-semibold text-ink">
                   {liveTraineePlan
                     ? `${liveTraineePlan.version} (${liveTraineePlan.status})`
                     : "None published yet"}
@@ -314,9 +312,9 @@ function Builder() {
               </div>
               <Link
                 href="/trainer"
-                className="inline-flex items-center gap-1 rounded-xl border border-[#E2E0D8] bg-white px-3 py-2 font-semibold text-[#14181F] hover:bg-[#F7F6F2]"
+                className="inline-flex items-center gap-1 rounded-md border border-hairline bg-surface px-3 py-2 font-semibold text-ink hover:bg-canvas"
               >
-                <span>Edit Intake</span>
+                <span>Edit intake</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
@@ -338,22 +336,22 @@ function Builder() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.22, ease: ATHLETIC_EASE }}
-            className="rounded-2xl border-2 border-[#FCA5A5] bg-[#FEE2E2]/60 p-6 sm:p-8"
+            className="rounded-md border-2 border-status-alert/35 bg-alert-soft/60 p-6 sm:p-8"
           >
             <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
               <div className="flex items-start gap-4">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#B91C1C] text-white">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-status-alert text-white">
                   <ShieldAlert className="h-6 w-6" />
                 </div>
                 <div>
-                  <div className="inline-flex items-center gap-2 rounded-full bg-[#B91C1C] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-white">
+                  <div className="inline-flex items-center gap-2 rounded bg-status-alert px-2.5 py-0.5 text-xs font-semibold text-white">
                     Screening required
                   </div>
-                  <h2 className="mt-2 text-xl font-bold text-[#14181F]">
+                  <h2 className="mt-2 text-xl font-bold text-ink">
                     Review restrictions with {activeTrainee.name} (
                     {activeTrainee.trainee_id})
                   </h2>
-                  <p className="mt-1 max-w-2xl text-sm leading-relaxed text-[#525866]">
+                  <p className="mt-1 max-w-2xl text-sm leading-relaxed text-secondary-text">
                     Check the recorded restrictions (
                     {activeTrainee.restrictions
                       .map((r) => RESTRICTION_LABELS[r])
@@ -367,14 +365,14 @@ function Builder() {
                 <TactileButton
                   disabled={!!busy}
                   onClick={handleConfirmAndGenerate}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#1B4332] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#143326]"
+                  className="inline-flex items-center gap-2 rounded-md bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-hover"
                 >
                   <ShieldCheck className="h-4 w-4" />
                   <span>Confirm screening and generate draft</span>
                 </TactileButton>
                 <Link
                   href="/trainer"
-                  className="inline-flex items-center gap-2 rounded-xl border border-[#E2E0D8] bg-white px-4 py-2.5 text-sm font-semibold text-[#14181F] hover:bg-[#F7F6F2]"
+                  className="inline-flex items-center gap-2 rounded-md border border-hairline bg-surface px-4 py-2.5 text-sm font-semibold text-ink hover:bg-canvas"
                 >
                   <span>Return to Intake Form</span>
                 </Link>
@@ -386,9 +384,9 @@ function Builder() {
           <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
             {/* Left Workbench: Day Tabs + Editable Exercise Rows */}
             <section className="xl:col-span-7 space-y-4">
-              <div className="rounded-2xl border border-[#E2E0D8] bg-white p-5">
+              <div className="panel p-5">
                 {/* Day Tabs with shared layoutId underline */}
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E0D8] pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-3">
                   <div className="flex flex-wrap items-center gap-1">
                     {workingPlan.days.map((day) => {
                       const active = day.day_number === currentDay.day_number;
@@ -399,8 +397,8 @@ function Builder() {
                           onClick={() => setSelectedDayNum(day.day_number)}
                           className={`relative px-3.5 py-2 text-xs font-bold transition-colors ${
                             active
-                              ? "text-[#1B4332]"
-                              : "text-[#525866] hover:text-[#14181F]"
+                              ? "text-brand"
+                              : "text-secondary-text hover:text-ink"
                           }`}
                         >
                           <span>{day.day_label}</span>
@@ -411,7 +409,7 @@ function Builder() {
                                 duration: 0.2,
                                 ease: ATHLETIC_EASE,
                               }}
-                              className="absolute bottom-0 left-0 right-0 h-0.5 rounded-full bg-[#1B4332]"
+                              className="absolute bottom-0 left-0 right-0 h-0.5 rounded bg-brand"
                             />
                           ) : null}
                         </button>
@@ -419,10 +417,10 @@ function Builder() {
                     })}
                   </div>
 
-                  <div className="flex items-center gap-2 text-xs text-[#525866]">
-                    <Clock className="h-3.5 w-3.5 text-[#1B4332]" />
+                  <div className="flex items-center gap-2 text-xs text-secondary-text">
+                    <Clock className="h-3.5 w-3.5 text-brand" />
                     <span className="font-medium">{currentDay.focus}</span>
-                    <span className="font-mono tabular-nums text-[#14181F]">
+                    <span className="tabular-nums text-ink">
                       (~{currentDay.estimated_minutes} min)
                     </span>
                   </div>
@@ -436,7 +434,7 @@ function Builder() {
                     exit={{ opacity: 0, y: -6 }}
                     transition={{ duration: 0.18, ease: ATHLETIC_EASE }}
                   >
-                    <StaggerList className="mt-4 space-y-3">
+                    <StaggerList className="divide-y divide-hairline">
                       {currentDay.exercises.map((ex, index) => {
                         const isStationOut = ex.equipment_types.some((k) =>
                           outOfServiceSet.has(k),
@@ -444,26 +442,26 @@ function Builder() {
                         return (
                           <StaggerItem
                             key={ex.id}
-                            className={`rounded-xl border p-4 transition-colors ${
+                            className={`py-4 ${
                               isStationOut
-                                ? "border-[#FCA5A5] bg-[#FEE2E2]/40"
-                                : "border-[#E2E0D8] bg-[#F7F6F2]/50 hover:bg-white"
+                                ? "bg-alert-soft px-2"
+                                : "bg-transparent"
                             }`}
                           >
                             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                               <div>
                                 <div className="flex flex-wrap items-center gap-2">
-                                  <span className="font-mono text-[11px] font-bold tabular-nums text-[#525866]">
+                                  <span className="text-xs font-bold tabular-nums text-secondary-text">
                                     0{index + 1}
                                   </span>
-                                  <h3 className="text-sm font-bold text-[#14181F]">
+                                  <h3 className="text-sm font-bold text-ink">
                                     {ex.name}
                                   </h3>
                                   <span
-                                    className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                                    className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-semibold ${
                                       ex.safety_tag === "verified_safe"
-                                        ? "bg-[#DCFCE7] text-[#15803D]"
-                                        : "bg-[#FEF3C7] text-[#D97706]"
+                                        ? "bg-surface-muted text-status-active"
+                                        : "bg-draft-soft text-status-draft"
                                     }`}
                                   >
                                     {ex.safety_tag === "verified_safe" ? (
@@ -477,14 +475,14 @@ function Builder() {
                                   </span>
                                 </div>
 
-                                <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-[#525866]">
+                                <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-secondary-text">
                                   <span>{ex.muscle_group}</span>
                                   <span>•</span>
                                   <span
-                                    className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-[11px] font-medium ${
+                                    className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium ${
                                       isStationOut
-                                        ? "border-[#FCA5A5] bg-[#FEE2E2] text-[#B91C1C]"
-                                        : "border-[#E2E0D8] bg-white text-[#14181F]"
+                                        ? "border-status-alert/35 bg-alert-soft text-status-alert"
+                                        : "border-hairline bg-surface text-ink"
                                     }`}
                                   >
                                     <Dumbbell className="h-3 w-3" />
@@ -494,7 +492,7 @@ function Builder() {
                                     {isStationOut ? " (Out of Service!)" : ""}
                                   </span>
                                 </div>
-                                <p className="mt-1.5 text-xs text-[#525866]">
+                                <p className="mt-1.5 text-xs text-secondary-text">
                                   {ex.safety_note}
                                 </p>
                               </div>
@@ -512,7 +510,7 @@ function Builder() {
                                   }
                                   aria-label={`Remove ${ex.name}`}
                                   onClick={() => handleRemoveExercise(ex.id)}
-                                  className="inline-flex shrink-0 items-center gap-1 self-start rounded-lg border border-[#E2E0D8] bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#525866] hover:border-[#FCA5A5] hover:bg-[#FEE2E2] hover:text-[#B91C1C] disabled:opacity-40"
+                                  className="inline-flex shrink-0 items-center gap-1 self-start rounded bg-canvas px-2 py-2 text-xs font-semibold text-secondary-text hover:border-status-alert/35 hover:bg-alert-soft hover:text-status-alert disabled:opacity-40"
                                 >
                                   <Trash2 className="h-3.5 w-3.5" />
                                   <span>Remove</span>
@@ -524,10 +522,10 @@ function Builder() {
                               disabled={
                                 !!busy || workingPlan.status !== "DRAFT"
                               }
-                              className="mt-3.5 grid grid-cols-2 gap-2.5 border-t border-[#E2E0D8] pt-3 sm:grid-cols-4"
+                              className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4"
                             >
-                              <div className="rounded-lg border border-[#E2E0D8] bg-white px-2.5 py-1.5">
-                                <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#525866]">
+                              <div className="rounded bg-canvas px-2 py-2">
+                                <label className="block text-xs font-semibold text-secondary-text">
                                   Sets
                                 </label>
                                 <div className="mt-1 flex items-center justify-between">
@@ -542,11 +540,11 @@ function Builder() {
                                         { sets: Math.max(1, ex.sets - 1) },
                                       )
                                     }
-                                    className="h-8 w-8 rounded border border-[#E2E0D8] text-xs font-bold hover:bg-[#F7F6F2]"
+                                    className="size-8 shrink-0 rounded border border-hairline bg-surface text-sm font-semibold hover:bg-surface-muted"
                                   >
                                     -
                                   </button>
-                                  <span className="font-mono text-sm font-bold tabular-nums text-[#14181F]">
+                                  <span className="font-mono text-sm font-bold tabular-nums text-ink">
                                     {ex.sets}
                                   </span>
                                   <button
@@ -560,17 +558,17 @@ function Builder() {
                                         { sets: Math.min(8, ex.sets + 1) },
                                       )
                                     }
-                                    className="h-8 w-8 rounded border border-[#E2E0D8] text-xs font-bold hover:bg-[#F7F6F2]"
+                                    className="size-8 shrink-0 rounded border border-hairline bg-surface text-sm font-semibold hover:bg-surface-muted"
                                   >
                                     +
                                   </button>
                                 </div>
                               </div>
 
-                              <div className="rounded-lg border border-[#E2E0D8] bg-white px-2.5 py-1.5">
+                              <div className="rounded bg-canvas px-2 py-2">
                                 <label
                                   htmlFor={`reps-${ex.id}`}
-                                  className="block text-[10px] font-semibold uppercase tracking-wider text-[#525866]"
+                                  className="block text-xs font-semibold text-secondary-text"
                                 >
                                   Reps
                                 </label>
@@ -585,7 +583,7 @@ function Builder() {
                                       { reps: e.target.value },
                                     )
                                   }
-                                  className="mt-1 w-full bg-transparent font-mono text-sm font-bold tabular-nums text-[#14181F] outline-none"
+                                  className="mt-1 h-8 w-full bg-transparent text-sm font-bold tabular-nums text-ink"
                                 >
                                   {Array.from(
                                     new Set([ex.reps, ...REP_PRESETS]),
@@ -597,8 +595,8 @@ function Builder() {
                                 </select>
                               </div>
 
-                              <div className="rounded-lg border border-[#E2E0D8] bg-white px-2.5 py-1.5">
-                                <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#525866]">
+                              <div className="rounded bg-canvas px-2 py-2">
+                                <label className="block text-xs font-semibold text-secondary-text">
                                   RPE
                                 </label>
                                 <div className="mt-1 flex items-center justify-between">
@@ -618,11 +616,11 @@ function Builder() {
                                         },
                                       )
                                     }
-                                    className="h-8 w-8 rounded border border-[#E2E0D8] text-xs font-bold hover:bg-[#F7F6F2]"
+                                    className="size-8 shrink-0 rounded border border-hairline bg-surface text-sm font-semibold hover:bg-surface-muted"
                                   >
                                     -
                                   </button>
-                                  <span className="font-mono text-sm font-bold tabular-nums text-[#14181F]">
+                                  <span className="font-mono text-sm font-bold tabular-nums text-ink">
                                     {ex.rpe.toFixed(1)}
                                   </span>
                                   <button
@@ -641,15 +639,15 @@ function Builder() {
                                         },
                                       )
                                     }
-                                    className="h-8 w-8 rounded border border-[#E2E0D8] text-xs font-bold hover:bg-[#F7F6F2]"
+                                    className="size-8 shrink-0 rounded border border-hairline bg-surface text-sm font-semibold hover:bg-surface-muted"
                                   >
                                     +
                                   </button>
                                 </div>
                               </div>
 
-                              <div className="rounded-lg border border-[#E2E0D8] bg-white px-2.5 py-1.5">
-                                <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#525866]">
+                              <div className="rounded bg-canvas px-2 py-2">
+                                <label className="block text-xs font-semibold text-secondary-text">
                                   Rest (sec)
                                 </label>
                                 <div className="mt-1 flex items-center justify-between">
@@ -671,11 +669,11 @@ function Builder() {
                                         },
                                       )
                                     }
-                                    className="h-8 w-8 rounded border border-[#E2E0D8] text-xs font-bold hover:bg-[#F7F6F2]"
+                                    className="size-8 shrink-0 rounded border border-hairline bg-surface text-sm font-semibold hover:bg-surface-muted"
                                   >
                                     -
                                   </button>
-                                  <span className="font-mono text-sm font-bold tabular-nums text-[#14181F]">
+                                  <span className="font-mono text-sm font-bold tabular-nums text-ink">
                                     {ex.rest_seconds}s
                                   </span>
                                   <button
@@ -696,7 +694,7 @@ function Builder() {
                                         },
                                       )
                                     }
-                                    className="h-8 w-8 rounded border border-[#E2E0D8] text-xs font-bold hover:bg-[#F7F6F2]"
+                                    className="size-8 shrink-0 rounded border border-hairline bg-surface text-sm font-semibold hover:bg-surface-muted"
                                   >
                                     +
                                   </button>
@@ -709,11 +707,11 @@ function Builder() {
                     </StaggerList>
 
                     {workingPlan.status === "DRAFT" ? (
-                      <div className="mt-4 flex flex-col gap-2 rounded-xl border border-dashed border-[#C9C5B9] bg-[#F7F6F2]/60 p-3.5 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="flex flex-col gap-2 border-t border-hairline pt-4 sm:flex-row sm:items-center sm:justify-between">
                         <div className="min-w-0 flex-1">
                           <label
                             htmlFor="builder-add-exercise"
-                            className="block text-[11px] font-semibold text-[#14181F]"
+                            className="block text-xs font-semibold text-ink"
                           >
                             Add compatible exercise to {currentDay.day_label}
                           </label>
@@ -724,7 +722,7 @@ function Builder() {
                               onChange={(e) =>
                                 setSelectedAddCode(e.target.value)
                               }
-                              className="mt-1 w-full rounded-lg border border-[#E2E0D8] bg-white px-2.5 py-1.5 text-xs font-medium text-[#14181F] outline-none focus:border-[#1B4332]"
+                              className="field mt-1"
                             >
                               {addableExercises.map((ex) => (
                                 <option key={ex.id} value={ex.id}>
@@ -737,7 +735,7 @@ function Builder() {
                               ))}
                             </select>
                           ) : (
-                            <p className="mt-1 text-[11px] text-[#525866]">
+                            <p className="mt-1 text-xs text-secondary-text">
                               All compatible verified exercises for this
                               trainee&apos;s current equipment and restrictions
                               are already scheduled on this day.
@@ -749,7 +747,7 @@ function Builder() {
                             type="button"
                             disabled={!!busy}
                             onClick={handleAddExercise}
-                            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#1B4332] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#143326] disabled:opacity-50"
+                            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-md bg-brand px-3.5 py-2 text-xs font-semibold text-white hover:bg-brand-hover disabled:opacity-50"
                           >
                             <Plus className="h-3.5 w-3.5" />
                             <span>Add exercise</span>
@@ -766,21 +764,21 @@ function Builder() {
             <aside className="xl:col-span-5 space-y-4">
               <SlideDrawer className="space-y-4">
                 {/* Approval Gate Card */}
-                <div className="rounded-2xl border border-[#E2E0D8] bg-[#14181F] p-5 text-white">
+                <div className="rounded-md bg-brand p-5 text-canvas">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <ClipboardCheck className="h-4 w-4 text-[#86EFAC]" />
-                      <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#86EFAC]">
+                      <ClipboardCheck className="h-4 w-4 text-ochre" />
+                      <span className="text-sm font-semibold text-ochre">
                         Plan review
                       </span>
                     </div>
-                    <span className="font-mono text-xs tabular-nums text-[#94A3B8]">
+                    <span className="text-xs tabular-nums text-surface-muted">
                       {workingPlan.version}
                     </span>
                   </div>
 
                   <h2 className="mt-2 text-base font-bold">Trainer approval</h2>
-                  <p className="mt-1 text-xs leading-relaxed text-[#9CA3AF]">
+                  <p className="mt-1 text-sm leading-relaxed text-surface-muted">
                     {workingPlan.status === "DRAFT"
                       ? "Approve this version to publish it to " +
                         activeTrainee.name +
@@ -799,7 +797,7 @@ function Builder() {
                               saveDraft(activeTrainee.trainee_id),
                             )
                           }
-                          className="rounded-xl border border-white/20 p-3 hover:bg-white/10"
+                          className="rounded-md border border-white/20 p-3 hover:bg-white/10"
                         >
                           {busy === "save" ? "Saving…" : "Save draft"}
                         </button>
@@ -809,7 +807,7 @@ function Builder() {
                             setRejecting(!rejecting);
                             setShowRevisionMenu(false);
                           }}
-                          className="rounded-xl border border-red-300/30 p-3 text-red-200 hover:bg-red-500/20"
+                          className="rounded-md border border-red-300/30 p-3 text-red-200 hover:bg-red-500/20"
                         >
                           Reject
                         </button>
@@ -819,7 +817,7 @@ function Builder() {
                               approvePlan(activeTrainee.trainee_id),
                             )
                           }
-                          className="flex items-center justify-center gap-1 rounded-xl bg-[#15803D] p-3 hover:bg-[#166534]"
+                          className="flex items-center justify-center gap-1 rounded-md bg-surface-muted p-3 text-brand hover:bg-canvas"
                         >
                           <CheckCircle2 size={16} />
                           {busy === "approve" ? "Publishing…" : "Approve"}
@@ -832,7 +830,7 @@ function Builder() {
                         setShowRevisionMenu(!showRevisionMenu);
                         setRejecting(false);
                       }}
-                      className="flex items-center justify-center gap-1 rounded-xl border border-white/20 p-3 hover:bg-white/10"
+                      className="flex items-center justify-center gap-1 rounded-md border border-white/20 p-3 hover:bg-white/10"
                     >
                       <RotateCcw size={14} />
                       Request revision
@@ -877,11 +875,11 @@ function Builder() {
                         initial={{ opacity: 0, height: 0 }}
                         animate={{ opacity: 1, height: "auto" }}
                         exit={{ opacity: 0, height: 0 }}
-                        className="mt-3 overflow-hidden rounded-xl border border-white/10 bg-[#1D232D] p-3"
+                        className="mt-3 overflow-hidden rounded-md border border-white/10 bg-brand p-3"
                       >
                         <label
                           htmlFor="revision-reason"
-                          className="block text-[11px] font-semibold text-[#CBD5E1]"
+                          className="block text-xs font-semibold text-surface-muted"
                         >
                           Reason for revision
                         </label>
@@ -889,7 +887,7 @@ function Builder() {
                           id="revision-reason"
                           value={revisionReason}
                           onChange={(e) => setRevisionReason(e.target.value)}
-                          className="mt-1.5 w-full rounded-lg border border-white/15 bg-[#14181F] px-2.5 py-2 text-xs text-white outline-none"
+                          className="mt-1.5 w-full rounded-md border border-white/15 bg-ink px-2.5 py-2 text-xs text-white"
                         >
                           {REVISION_PRESETS.map((r) => (
                             <option key={r} value={r}>
@@ -901,7 +899,7 @@ function Builder() {
                           <button
                             type="button"
                             onClick={() => setShowRevisionMenu(false)}
-                            className="rounded-lg px-2.5 py-1 text-xs text-[#9CA3AF] hover:text-white"
+                            className="rounded-md px-2.5 py-1 text-xs text-surface-muted hover:text-white"
                           >
                             Cancel
                           </button>
@@ -916,7 +914,7 @@ function Builder() {
                                 ),
                               )
                             }
-                            className="rounded-lg bg-[#D97706] px-3 py-1 text-xs font-bold text-white hover:bg-[#B45309]"
+                            className="rounded-md bg-ochre px-3 py-2 text-xs font-bold text-ink hover:bg-canvas"
                           >
                             Request revision
                           </button>
@@ -927,25 +925,24 @@ function Builder() {
                 </div>
 
                 {/* AI Rationale & Safety Audit Drawer */}
-                <div className="rounded-2xl border border-[#E2E0D8] bg-white p-5">
-                  <div className="flex items-center justify-between border-b border-[#E2E0D8] pb-3">
+                <div className="panel p-5">
+                  <div className="flex items-center justify-between border-b border-hairline pb-3">
                     <div className="flex items-center gap-2">
-                      <Sparkles className="h-4 w-4 text-[#1B4332]" />
-                      <h3 className="text-sm font-bold text-[#14181F]">
+                      <h3 className="text-sm font-bold text-ink">
                         {sourceInfo?.label ?? workingPlan.source} rationale
                       </h3>
                     </div>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#E8F1EC] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#1B4332]">
+                    <span className="inline-flex items-center gap-1 rounded bg-surface-muted px-2 py-0.5 text-xs font-semibold text-brand">
                       <Lock className="h-3 w-3" />
                       Review required
                     </span>
                   </div>
 
-                  <p className="mt-3 text-xs leading-relaxed text-[#525866]">
+                  <p className="mt-3 text-xs leading-relaxed text-secondary-text">
                     {workingPlan.ai_rationale}
                   </p>
                   {workingPlan.pause_reason || workingPlan.revision_reason ? (
-                    <p className="mt-2 rounded-lg border border-[#FCD34D] bg-[#FEF3C7]/60 px-3 py-2 text-[11px] font-medium text-[#92400E]">
+                    <p className="mt-2 rounded-md border border-ochre bg-draft-soft/60 px-3 py-2 text-xs font-medium text-status-draft">
                       {workingPlan.pause_reason} {workingPlan.revision_reason}
                     </p>
                   ) : null}
@@ -954,7 +951,7 @@ function Builder() {
                       {workingPlan.safety_flags.map((flag, idx) => (
                         <span
                           key={`${flag}-${idx}`}
-                          className="rounded-md border border-[#E2E0D8] bg-[#F7F6F2] px-2 py-1 text-[10px] font-medium text-[#525866]"
+                          className="rounded-md border border-hairline bg-canvas px-2 py-1 text-xs font-medium text-secondary-text"
                         >
                           {flag}
                         </span>
@@ -963,32 +960,32 @@ function Builder() {
                   ) : null}
 
                   <div className="mt-4">
-                    <div className="text-[11px] font-bold uppercase tracking-wider text-[#525866]">
-                      Excluded Movements ({workingPlan.exclusions.length})
+                    <div className="text-xs font-bold text-secondary-text">
+                      Excluded movements ({workingPlan.exclusions.length})
                     </div>
                     <StaggerList className="mt-2 space-y-2">
                       {workingPlan.exclusions.map((excl, idx) => (
                         <StaggerItem
                           key={`${excl.exercise_name}-${idx}`}
-                          className="rounded-xl border border-[#E2E0D8] bg-[#F7F6F2] p-3"
+                          className="rounded-md border border-hairline bg-canvas p-3"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-xs font-bold text-[#14181F]">
+                            <span className="text-xs font-bold text-ink">
                               {excl.exercise_name}
                             </span>
                             <span
-                              className={`rounded-md px-2 py-0.5 font-mono text-[10px] font-semibold ${
+                              className={`rounded-md px-2 py-0.5 text-xs font-semibold ${
                                 excl.reason_type === "restriction"
-                                  ? "bg-[#FEE2E2] text-[#B91C1C]"
-                                  : "bg-[#FEF3C7] text-[#D97706]"
+                                  ? "bg-alert-soft text-status-alert"
+                                  : "bg-draft-soft text-status-draft"
                               }`}
                             >
                               {excl.triggered_by}
                             </span>
                           </div>
-                          <div className="mt-1 text-[11px] text-[#525866]">
+                          <div className="mt-1 text-xs text-secondary-text">
                             Substituted with:{" "}
-                            <span className="font-semibold text-[#15803D]">
+                            <span className="font-semibold text-status-active">
                               {excl.replacement_used}
                             </span>
                           </div>
@@ -999,11 +996,11 @@ function Builder() {
                 </div>
 
                 {/* Immutable Audit Trail */}
-                <div className="rounded-2xl border border-[#E2E0D8] bg-white p-5">
-                  <div className="flex items-center gap-2 border-b border-[#E2E0D8] pb-3">
-                    <History className="h-4 w-4 text-[#525866]" />
-                    <h3 className="text-sm font-bold text-[#14181F]">
-                      Immutable Plan Audit Log
+                <div className="panel p-5">
+                  <div className="flex items-center gap-2 border-b border-hairline pb-3">
+                    <History className="h-4 w-4 text-secondary-text" />
+                    <h3 className="text-sm font-bold text-ink">
+                      Plan audit log
                     </h3>
                   </div>
                   <div className="mt-3 space-y-2.5 max-h-60 overflow-y-auto pr-1">
@@ -1013,17 +1010,17 @@ function Builder() {
                       .map((entry) => (
                         <div
                           key={entry.id}
-                          className="rounded-lg border border-[#E2E0D8] bg-[#F7F6F2]/60 px-3 py-2 text-xs"
+                          className="border-b border-hairline pb-2 text-xs last:border-0"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-mono text-[10px] font-bold text-[#1B4332]">
+                            <span className="text-xs font-bold text-brand">
                               {entry.action} • {entry.version}
                             </span>
-                            <span className="font-mono text-[10px] tabular-nums text-[#767C89]">
+                            <span className="text-xs tabular-nums text-secondary-text">
                               {entry.timestamp}
                             </span>
                           </div>
-                          <p className="mt-1 text-[11px] text-[#525866]">
+                          <p className="mt-1 text-xs text-secondary-text">
                             {entry.summary}
                           </p>
                         </div>
@@ -1034,19 +1031,19 @@ function Builder() {
             </aside>
           </div>
         ) : (
-          <div className="rounded-2xl border border-[#E2E0D8] bg-white p-8 text-center">
-            <p className="text-sm font-medium text-[#525866]">
-              No draft or active plan exists yet for {activeTrainee.name}.
+          <div className="rounded-md border border-hairline bg-surface p-8 text-center">
+            <p className="text-sm font-medium text-secondary-text">
+              No draft or active plan yet for {activeTrainee.name}.
             </p>
             <button
               type="button"
               disabled={!!busy}
               onClick={handleConfirmAndGenerate}
-              className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#1B4332] px-4 py-2 text-xs font-semibold text-white disabled:opacity-60"
+              className="mt-4 inline-flex items-center gap-2 rounded-md bg-brand px-4 py-2 text-xs font-semibold text-white disabled:opacity-60"
             >
               {busy === "generate"
                 ? "Generating draft…"
-                : "Generate Initial Draft"}
+                : "Generate first draft"}
             </button>
           </div>
         )}

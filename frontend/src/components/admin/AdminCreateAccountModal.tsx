@@ -187,10 +187,10 @@ export function AdminCreateAccountModal({
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
             transition={{ duration: 0.2, ease: ATHLETIC_EASE }}
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#E2E0D8] bg-white p-4 sm:p-6 shadow-xl"
+            className="max-h-[92dvh] w-full max-w-3xl overflow-y-auto panel p-4 sm:p-6"
           >
             {/* Header */}
-            <div className="flex items-start justify-between gap-4 border-b border-[#E2E0D8] pb-4">
+            <div className="flex items-start justify-between gap-4 border-b border-hairline pb-4">
               <div className="flex items-center gap-3">
                 <PersonaAvatar
                   src={getProfileImage(
@@ -210,10 +210,10 @@ export function AdminCreateAccountModal({
                   accent="emerald"
                 />
                 <div>
-                  <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#1B4332]">
+                  <span className="eyebrow">
                     Account details
                   </span>
-                  <h2 className="text-lg font-bold text-[#14181F]">
+                  <h2 className="text-lg font-bold text-ink">
                     {account
                       ? "Edit " + targetRole + " account"
                       : "Create account"}
@@ -225,7 +225,7 @@ export function AdminCreateAccountModal({
                 onClick={onClose}
                 disabled={submitting}
                 aria-label="Close modal"
-                className="rounded-lg p-1.5 text-[#525866] hover:bg-[#F7F6F2] hover:text-[#14181F]"
+                className="rounded-md p-1.5 text-secondary-text hover:bg-canvas hover:text-ink"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -233,7 +233,7 @@ export function AdminCreateAccountModal({
 
             {/* Role Selector Tabs */}
             {!account && (
-              <div className="mt-4 grid grid-cols-2 gap-1 rounded-xl border border-[#E2E0D8] bg-[#F7F6F2] p-1">
+              <div className="mt-4 grid grid-cols-2 gap-1 rounded-md border border-hairline bg-canvas p-1">
                 {(["trainee", "trainer"] as const).map((r) => {
                   const active = targetRole === r;
                   return (
@@ -246,20 +246,20 @@ export function AdminCreateAccountModal({
                         setReveal(false);
                         setServerError(null);
                       }}
-                      className={`relative rounded-lg py-2 text-xs font-bold transition-colors ${
+                      className={`relative rounded-md py-2 text-xs font-bold transition-colors ${
                         active
                           ? "text-white"
-                          : "text-[#525866] hover:text-[#14181F]"
+                          : "text-secondary-text hover:text-ink"
                       }`}
                     >
                       {active ? (
                         <motion.span
                           layoutId="admin-create-role-pill"
                           transition={{ duration: 0.18, ease: ATHLETIC_EASE }}
-                          className="absolute inset-0 rounded-lg bg-[#14181F]"
+                          className="absolute inset-0 rounded-md bg-ink"
                         />
                       ) : null}
-                      <span className="relative z-10 uppercase tracking-wider">
+                      <span className="relative z-10 text-sm">
                         Create {r}
                       </span>
                     </button>
@@ -271,7 +271,7 @@ export function AdminCreateAccountModal({
             {serverError ? (
               <div
                 role="alert"
-                className="mt-4 flex items-center gap-2 rounded-xl border border-[#FCA5A5] bg-[#FEE2E2] px-3.5 py-2.5 text-xs font-medium text-[#B91C1C]"
+                className="mt-4 flex items-center gap-2 rounded-md border border-status-alert/35 bg-alert-soft px-3.5 py-2.5 text-xs font-medium text-status-alert"
               >
                 <ShieldAlert className="h-4 w-4 shrink-0" />
                 <span>{serverError}</span>
@@ -294,7 +294,7 @@ export function AdminCreateAccountModal({
                   <div>
                     <label
                       htmlFor="trainerForm-id"
-                      className="block text-xs font-semibold text-[#14181F]"
+                      className="block text-[13px] font-semibold text-ink"
                     >
                       Trainer ID
                     </label>
@@ -303,10 +303,10 @@ export function AdminCreateAccountModal({
                       type="text"
                       readOnly={!!account}
                       {...trainerForm.register("id")}
-                      className="mt-1 w-full rounded-xl border border-[#E2E0D8] bg-[#F7F6F2]/60 px-3 py-2 font-mono text-xs font-semibold text-[#14181F] outline-none focus:border-[#1B4332] focus:bg-white"
+                      className="mt-1 w-full rounded-md border border-hairline bg-canvas/60 px-3 py-2 text-sm font-semibold text-ink focus:border-brand focus:bg-surface"
                     />
                     {trainerForm.formState.errors.id ? (
-                      <p className="mt-1 text-xs text-[#B91C1C]">
+                      <p className="mt-1 text-xs text-status-alert">
                         {trainerForm.formState.errors.id.message}
                       </p>
                     ) : null}
@@ -315,14 +315,14 @@ export function AdminCreateAccountModal({
                   <div>
                     <label
                       htmlFor="trainerForm-gender"
-                      className="block text-xs font-semibold text-[#14181F]"
+                      className="block text-[13px] font-semibold text-ink"
                     >
                       Gender
                     </label>
                     <select
                       id="trainerForm-gender"
                       {...trainerForm.register("gender")}
-                      className="mt-1 w-full rounded-xl border border-[#E2E0D8] bg-[#F7F6F2]/60 px-3 py-2 text-xs font-semibold text-[#14181F] outline-none focus:border-[#1B4332] focus:bg-white"
+                      className="mt-1 w-full rounded-md border border-hairline bg-canvas/60 px-3 py-2 text-sm font-semibold text-ink focus:border-brand focus:bg-surface"
                     >
                       {GENDERS.map((g) => (
                         <option key={g} value={g}>
@@ -335,19 +335,19 @@ export function AdminCreateAccountModal({
                   <div>
                     <label
                       htmlFor="trainerForm-name"
-                      className="block text-xs font-semibold text-[#14181F]"
+                      className="block text-[13px] font-semibold text-ink"
                     >
-                      Full Name
+                      Full name
                     </label>
                     <input
                       id="trainerForm-name"
                       type="text"
                       placeholder="e.g. Priya Kulkarni"
                       {...trainerForm.register("name")}
-                      className="mt-1 w-full rounded-xl border border-[#E2E0D8] bg-[#F7F6F2]/60 px-3 py-2 text-xs text-[#14181F] outline-none focus:border-[#1B4332] focus:bg-white"
+                      className="mt-1 w-full rounded-md border border-hairline bg-canvas/60 px-3 py-2 text-sm text-ink focus:border-brand focus:bg-surface"
                     />
                     {trainerForm.formState.errors.name ? (
-                      <p className="mt-1 text-xs text-[#B91C1C]">
+                      <p className="mt-1 text-xs text-status-alert">
                         {trainerForm.formState.errors.name.message}
                       </p>
                     ) : null}
@@ -356,7 +356,7 @@ export function AdminCreateAccountModal({
                   <div>
                     <label
                       htmlFor="trainerForm-username"
-                      className="block text-xs font-semibold text-[#14181F]"
+                      className="block text-[13px] font-semibold text-ink"
                     >
                       Username
                     </label>
@@ -366,10 +366,10 @@ export function AdminCreateAccountModal({
                       autoComplete="off"
                       placeholder="Enter a unique username"
                       {...trainerForm.register("username")}
-                      className="mt-1 w-full rounded-xl border border-[#E2E0D8] bg-[#F7F6F2]/60 px-3 py-2 text-xs text-[#14181F] outline-none focus:border-[#1B4332] focus:bg-white"
+                      className="mt-1 w-full rounded-md border border-hairline bg-canvas/60 px-3 py-2 text-sm text-ink focus:border-brand focus:bg-surface"
                     />
                     {trainerForm.formState.errors.username ? (
-                      <p className="mt-1 text-xs text-[#B91C1C]">
+                      <p className="mt-1 text-xs text-status-alert">
                         {trainerForm.formState.errors.username.message}
                       </p>
                     ) : null}
@@ -378,7 +378,7 @@ export function AdminCreateAccountModal({
                   <div>
                     <label
                       htmlFor="trainerForm-email"
-                      className="block text-xs font-semibold text-[#14181F]"
+                      className="block text-[13px] font-semibold text-ink"
                     >
                       Email (optional)
                     </label>
@@ -387,10 +387,10 @@ export function AdminCreateAccountModal({
                       type="email"
                       placeholder="Optional contact email"
                       {...trainerForm.register("email")}
-                      className="mt-1 w-full rounded-xl border border-[#E2E0D8] bg-[#F7F6F2]/60 px-3 py-2 text-xs text-[#14181F] outline-none focus:border-[#1B4332] focus:bg-white"
+                      className="mt-1 w-full rounded-md border border-hairline bg-canvas/60 px-3 py-2 text-sm text-ink focus:border-brand focus:bg-surface"
                     />
                     {trainerForm.formState.errors.email ? (
-                      <p className="mt-1 text-xs text-[#B91C1C]">
+                      <p className="mt-1 text-xs text-status-alert">
                         {trainerForm.formState.errors.email.message}
                       </p>
                     ) : null}
@@ -399,22 +399,22 @@ export function AdminCreateAccountModal({
                   <div>
                     <label
                       htmlFor="trainerForm-title"
-                      className="block text-xs font-semibold text-[#14181F]"
+                      className="block text-[13px] font-semibold text-ink"
                     >
-                      Specialization / Role Title
+                      Specialization or job title
                     </label>
                     <input
                       id="trainerForm-title"
                       type="text"
                       {...trainerForm.register("title")}
-                      className="mt-1 w-full rounded-xl border border-[#E2E0D8] bg-[#F7F6F2]/60 px-3 py-2 text-xs text-[#14181F] outline-none focus:border-[#1B4332] focus:bg-white"
+                      className="mt-1 w-full rounded-md border border-hairline bg-canvas/60 px-3 py-2 text-sm text-ink focus:border-brand focus:bg-surface"
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="trainerForm-credentials"
-                      className="block text-xs font-semibold text-[#14181F]"
+                      className="block text-[13px] font-semibold text-ink"
                     >
                       Qualification
                     </label>
@@ -422,14 +422,14 @@ export function AdminCreateAccountModal({
                       id="trainerForm-credentials"
                       type="text"
                       {...trainerForm.register("credentials")}
-                      className="mt-1 w-full rounded-xl border border-[#E2E0D8] bg-[#F7F6F2]/60 px-3 py-2 text-xs text-[#14181F] outline-none focus:border-[#1B4332] focus:bg-white"
+                      className="mt-1 w-full rounded-md border border-hairline bg-canvas/60 px-3 py-2 text-sm text-ink focus:border-brand focus:bg-surface"
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="trainerForm-facility"
-                      className="block text-xs font-semibold text-[#14181F]"
+                      className="block text-[13px] font-semibold text-ink"
                     >
                       Facility Zone (optional)
                     </label>
@@ -437,14 +437,14 @@ export function AdminCreateAccountModal({
                       id="trainerForm-facility"
                       type="text"
                       {...trainerForm.register("facility")}
-                      className="mt-1 w-full rounded-xl border border-[#E2E0D8] bg-[#F7F6F2]/60 px-3 py-2 text-xs text-[#14181F] outline-none focus:border-[#1B4332] focus:bg-white"
+                      className="mt-1 w-full rounded-md border border-hairline bg-canvas/60 px-3 py-2 text-sm text-ink focus:border-brand focus:bg-surface"
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="trainerForm-passcode"
-                      className="block text-xs font-semibold text-[#14181F]"
+                      className="block text-[13px] font-semibold text-ink"
                     >
                       {account
                         ? "Reset password (leave blank to keep)"
@@ -459,7 +459,7 @@ export function AdminCreateAccountModal({
                         required={!account}
                         autoComplete="new-password"
                         {...trainerForm.register("passcode")}
-                        className="mt-1 w-full !pr-12 rounded-xl border border-[#E2E0D8] bg-[#F7F6F2]/60 px-3 py-2 font-mono text-xs text-[#14181F] outline-none focus:border-[#1B4332] focus:bg-white"
+                        className="mt-1 w-full !pr-12 rounded-md border border-hairline bg-canvas/60 px-3 py-2 text-sm text-ink focus:border-brand focus:bg-surface"
                       />
                       <button
                         aria-label={reveal ? "Hide password" : "Show password"}
@@ -474,18 +474,18 @@ export function AdminCreateAccountModal({
                   </div>
                 </div>
 
-                <div className="flex justify-end gap-2.5 border-t border-[#E2E0D8] pt-4">
+                <div className="flex justify-end gap-2.5 border-t border-hairline pt-4">
                   <button
                     type="button"
                     onClick={onClose}
-                    className="rounded-xl border border-[#E2E0D8] px-4 py-2 text-xs font-semibold text-[#525866] hover:bg-[#F7F6F2]"
+                    className="rounded-md border border-hairline px-4 py-2 text-xs font-semibold text-secondary-text hover:bg-canvas"
                   >
                     Cancel
                   </button>
                   <TactileButton
                     type="submit"
                     disabled={submitting}
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#1B4332] px-4 py-2 text-xs font-bold text-white hover:bg-[#143326]"
+                    className="inline-flex items-center gap-2 rounded-md bg-brand px-4 py-2 text-xs font-bold text-white hover:bg-brand-hover"
                   >
                     <UserPlus className="h-3.5 w-3.5" />
                     <span>
@@ -514,7 +514,7 @@ export function AdminCreateAccountModal({
                   <div>
                     <label
                       htmlFor="traineeForm-trainee_id"
-                      className="block text-xs font-semibold text-[#14181F]"
+                      className="block text-[13px] font-semibold text-ink"
                     >
                       Trainee ID
                     </label>
@@ -523,21 +523,21 @@ export function AdminCreateAccountModal({
                       type="text"
                       readOnly={!!account}
                       {...traineeForm.register("trainee_id")}
-                      className="mt-1 w-full rounded-xl border border-[#E2E0D8] bg-[#F7F6F2]/60 px-3 py-2 font-mono text-xs font-semibold text-[#14181F] outline-none focus:border-[#1B4332] focus:bg-white"
+                      className="mt-1 w-full rounded-md border border-hairline bg-canvas/60 px-3 py-2 text-sm font-semibold text-ink focus:border-brand focus:bg-surface"
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="traineeForm-gender"
-                      className="block text-xs font-semibold text-[#14181F]"
+                      className="block text-[13px] font-semibold text-ink"
                     >
                       Gender
                     </label>
                     <select
                       id="traineeForm-gender"
                       {...traineeForm.register("gender")}
-                      className="mt-1 w-full rounded-xl border border-[#E2E0D8] bg-[#F7F6F2]/60 px-3 py-2 text-xs font-semibold text-[#14181F] outline-none focus:border-[#1B4332] focus:bg-white"
+                      className="mt-1 w-full rounded-md border border-hairline bg-canvas/60 px-3 py-2 text-sm font-semibold text-ink focus:border-brand focus:bg-surface"
                     >
                       {GENDERS.map((g) => (
                         <option key={g} value={g}>
@@ -550,19 +550,19 @@ export function AdminCreateAccountModal({
                   <div>
                     <label
                       htmlFor="traineeForm-name"
-                      className="block text-xs font-semibold text-[#14181F]"
+                      className="block text-[13px] font-semibold text-ink"
                     >
-                      Full Name
+                      Full name
                     </label>
                     <input
                       id="traineeForm-name"
                       type="text"
                       placeholder="e.g. Siddharth Iyer"
                       {...traineeForm.register("name")}
-                      className="mt-1 w-full rounded-xl border border-[#E2E0D8] bg-[#F7F6F2]/60 px-3 py-2 text-xs text-[#14181F] outline-none focus:border-[#1B4332] focus:bg-white"
+                      className="mt-1 w-full rounded-md border border-hairline bg-canvas/60 px-3 py-2 text-sm text-ink focus:border-brand focus:bg-surface"
                     />
                     {traineeForm.formState.errors.name ? (
-                      <p className="mt-1 text-xs text-[#B91C1C]">
+                      <p className="mt-1 text-xs text-status-alert">
                         {traineeForm.formState.errors.name.message}
                       </p>
                     ) : null}
@@ -571,7 +571,7 @@ export function AdminCreateAccountModal({
                   <div>
                     <label
                       htmlFor="traineeForm-username"
-                      className="block text-xs font-semibold text-[#14181F]"
+                      className="block text-[13px] font-semibold text-ink"
                     >
                       Username
                     </label>
@@ -581,10 +581,10 @@ export function AdminCreateAccountModal({
                       autoComplete="off"
                       placeholder="Enter a unique username"
                       {...traineeForm.register("username")}
-                      className="mt-1 w-full rounded-xl border border-[#E2E0D8] bg-[#F7F6F2]/60 px-3 py-2 text-xs text-[#14181F] outline-none focus:border-[#1B4332] focus:bg-white"
+                      className="mt-1 w-full rounded-md border border-hairline bg-canvas/60 px-3 py-2 text-sm text-ink focus:border-brand focus:bg-surface"
                     />
                     {traineeForm.formState.errors.username ? (
-                      <p className="mt-1 text-xs text-[#B91C1C]">
+                      <p className="mt-1 text-xs text-status-alert">
                         {traineeForm.formState.errors.username.message}
                       </p>
                     ) : null}
@@ -593,7 +593,7 @@ export function AdminCreateAccountModal({
                   <div>
                     <label
                       htmlFor="traineeForm-email"
-                      className="block text-xs font-semibold text-[#14181F]"
+                      className="block text-[13px] font-semibold text-ink"
                     >
                       Email (optional)
                     </label>
@@ -602,10 +602,10 @@ export function AdminCreateAccountModal({
                       type="email"
                       placeholder="Optional contact email"
                       {...traineeForm.register("email")}
-                      className="mt-1 w-full rounded-xl border border-[#E2E0D8] bg-[#F7F6F2]/60 px-3 py-2 text-xs text-[#14181F] outline-none focus:border-[#1B4332] focus:bg-white"
+                      className="mt-1 w-full rounded-md border border-hairline bg-canvas/60 px-3 py-2 text-sm text-ink focus:border-brand focus:bg-surface"
                     />
                     {traineeForm.formState.errors.email ? (
-                      <p className="mt-1 text-xs text-[#B91C1C]">
+                      <p className="mt-1 text-xs text-status-alert">
                         {traineeForm.formState.errors.email.message}
                       </p>
                     ) : null}
@@ -614,15 +614,15 @@ export function AdminCreateAccountModal({
                   <div>
                     <label
                       htmlFor="traineeForm-assigned_trainer_id"
-                      className="block text-xs font-semibold text-[#14181F]"
+                      className="block text-[13px] font-semibold text-ink"
                     >
-                      Assigned Trainer (optional)
+                      Assigned trainer (optional)
                     </label>
                     <select
                       id="traineeForm-assigned_trainer_id"
                       disabled={!!account}
                       {...traineeForm.register("assigned_trainer_id")}
-                      className="mt-1 w-full rounded-xl border border-[#E2E0D8] bg-[#F7F6F2]/60 px-3 py-2 text-xs font-semibold text-[#14181F] outline-none focus:border-[#1B4332] focus:bg-white"
+                      className="mt-1 w-full rounded-md border border-hairline bg-canvas/60 px-3 py-2 text-sm font-semibold text-ink focus:border-brand focus:bg-surface"
                     >
                       <option value="">Unassigned</option>
                       {trainers.map((tr) => (
@@ -636,7 +636,7 @@ export function AdminCreateAccountModal({
                   <div>
                     <label
                       htmlFor="traineeForm-passcode"
-                      className="block text-xs font-semibold text-[#14181F]"
+                      className="block text-[13px] font-semibold text-ink"
                     >
                       {account
                         ? "Reset password (leave blank to keep)"
@@ -651,7 +651,7 @@ export function AdminCreateAccountModal({
                         required={!account}
                         autoComplete="new-password"
                         {...traineeForm.register("passcode")}
-                        className="mt-1 w-full !pr-12 rounded-xl border border-[#E2E0D8] bg-[#F7F6F2]/60 px-3 py-2 font-mono text-xs text-[#14181F] outline-none focus:border-[#1B4332] focus:bg-white"
+                        className="mt-1 w-full !pr-12 rounded-md border border-hairline bg-canvas/60 px-3 py-2 text-sm text-ink focus:border-brand focus:bg-surface"
                       />
                       <button
                         aria-label={reveal ? "Hide password" : "Show password"}
@@ -666,18 +666,18 @@ export function AdminCreateAccountModal({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+                <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-[1fr_1.2fr_1fr]">
                   <div>
                     <label
                       htmlFor="traineeForm-experience_level"
-                      className="block text-xs font-semibold text-[#14181F]"
+                      className="block text-[13px] font-semibold text-ink"
                     >
                       Experience level
                     </label>
                     <select
                       id="traineeForm-experience_level"
                       {...traineeForm.register("experience_level")}
-                      className="mt-1 w-full rounded-xl border border-[#E2E0D8] bg-[#F7F6F2]/60 px-3 py-2 text-xs font-semibold text-[#14181F] outline-none focus:border-[#1B4332]"
+                      className="mt-1 w-full rounded-md border border-hairline bg-canvas/60 px-3 py-2 text-sm font-semibold text-ink focus:border-brand"
                     >
                       {EXPERIENCE_LEVELS.map((lvl) => (
                         <option key={lvl} value={lvl}>
@@ -690,14 +690,14 @@ export function AdminCreateAccountModal({
                   <div>
                     <label
                       htmlFor="traineeForm-goals"
-                      className="block text-xs font-semibold text-[#14181F]"
+                      className="block text-[13px] font-semibold text-ink"
                     >
                       Fitness goal
                     </label>
                     <select
                       id="traineeForm-goals"
                       {...traineeForm.register("goals")}
-                      className="mt-1 w-full rounded-xl border border-[#E2E0D8] bg-[#F7F6F2]/60 px-3 py-2 text-xs font-semibold text-[#14181F] outline-none focus:border-[#1B4332]"
+                      className="mt-1 w-full rounded-md border border-hairline bg-canvas/60 px-3 py-2 text-sm font-semibold text-ink focus:border-brand"
                     >
                       {GOALS.map((g) => (
                         <option key={g} value={g}>
@@ -710,7 +710,7 @@ export function AdminCreateAccountModal({
                   <div>
                     <label
                       htmlFor="traineeForm-days_per_week"
-                      className="block text-xs font-semibold text-[#14181F]"
+                      className="block text-[13px] font-semibold text-ink"
                     >
                       Training days per week
                     </label>
@@ -719,7 +719,7 @@ export function AdminCreateAccountModal({
                       {...traineeForm.register("days_per_week", {
                         valueAsNumber: true,
                       })}
-                      className="mt-1 w-full rounded-xl border border-[#E2E0D8] bg-[#F7F6F2]/60 px-3 py-2 font-mono text-xs font-semibold tabular-nums text-[#14181F] outline-none focus:border-[#1B4332]"
+                      className="mt-1 w-full rounded-md border border-hairline bg-canvas/60 px-3 py-2 text-sm font-semibold tabular-nums text-ink focus:border-brand"
                     >
                       {DAYS_PER_WEEK_OPTIONS.map((d) => (
                         <option key={d} value={d}>
@@ -732,7 +732,7 @@ export function AdminCreateAccountModal({
 
                 {/* Multi-select Restrictions */}
                 <div>
-                  <span className="block text-xs font-semibold text-[#14181F]">
+                  <span className="block text-[13px] font-semibold text-ink">
                     Restrictions
                   </span>
                   <Controller
@@ -761,10 +761,10 @@ export function AdminCreateAccountModal({
                                 type="button"
                                 aria-pressed={!!selected}
                                 onClick={() => toggleR(r)}
-                                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${
+                                className={`inline-flex items-center gap-1 rounded border px-2.5 py-1 text-xs font-semibold ${
                                   selected
-                                    ? "border-[#B91C1C] bg-[#FEE2E2] text-[#B91C1C]"
-                                    : "border-[#E2E0D8] bg-[#F7F6F2] text-[#525866]"
+                                    ? "border-status-alert bg-alert-soft text-status-alert"
+                                    : "border-hairline bg-canvas text-secondary-text"
                                 }`}
                               >
                                 {selected ? (
@@ -782,7 +782,7 @@ export function AdminCreateAccountModal({
 
                 {/* Multi-select Available Equipment */}
                 <div>
-                  <span className="block text-xs font-semibold text-[#14181F]">
+                  <span className="block text-[13px] font-semibold text-ink">
                     Available equipment
                   </span>
                   <Controller
@@ -807,10 +807,10 @@ export function AdminCreateAccountModal({
                                 type="button"
                                 aria-pressed={!!selected}
                                 onClick={() => toggleEq(eq)}
-                                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${
+                                className={`inline-flex items-center gap-1 rounded border px-2.5 py-1 text-xs font-semibold ${
                                   selected
-                                    ? "border-[#1B4332] bg-[#E8F1EC] text-[#1B4332]"
-                                    : "border-[#E2E0D8] bg-[#F7F6F2] text-[#525866]"
+                                    ? "border-brand bg-surface-muted text-brand"
+                                    : "border-hairline bg-canvas text-secondary-text"
                                 }`}
                               >
                                 {selected ? (
@@ -825,35 +825,35 @@ export function AdminCreateAccountModal({
                     }}
                   />
                   {traineeForm.formState.errors.available_equipment ? (
-                    <p className="mt-1 text-xs text-[#B91C1C]">
+                    <p className="mt-1 text-xs text-status-alert">
                       {traineeForm.formState.errors.available_equipment.message}
                     </p>
                   ) : null}
                 </div>
 
-                <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-[#E2E0D8] bg-[#F7F6F2] px-3 py-2 text-xs font-semibold text-[#14181F]">
+                <label className="flex cursor-pointer items-center gap-2.5 rounded-md border border-hairline bg-canvas px-3 py-2 text-xs font-semibold text-ink">
                   <input
                     type="checkbox"
                     {...traineeForm.register("restriction_data_confirmed")}
-                    className="h-4 w-4 rounded accent-[#1B4332]"
+                    className="h-4 w-4 rounded accent-brand"
                   />
                   <span>
                     I have confirmed the restrictions with the trainee
                   </span>
                 </label>
 
-                <div className="flex justify-end gap-2.5 border-t border-[#E2E0D8] pt-4">
+                <div className="flex justify-end gap-2.5 border-t border-hairline pt-4">
                   <button
                     type="button"
                     onClick={onClose}
-                    className="rounded-xl border border-[#E2E0D8] px-4 py-2 text-xs font-semibold text-[#525866] hover:bg-[#F7F6F2]"
+                    className="rounded-md border border-hairline px-4 py-2 text-xs font-semibold text-secondary-text hover:bg-canvas"
                   >
                     Cancel
                   </button>
                   <TactileButton
                     type="submit"
                     disabled={submitting}
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#1B4332] px-4 py-2 text-xs font-bold text-white hover:bg-[#143326]"
+                    className="inline-flex items-center gap-2 rounded-md bg-brand px-4 py-2 text-xs font-bold text-white hover:bg-brand-hover"
                   >
                     <UserPlus className="h-3.5 w-3.5" />
                     <span>

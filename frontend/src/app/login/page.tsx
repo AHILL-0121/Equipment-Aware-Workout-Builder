@@ -1,75 +1,158 @@
-"use client";
-import { useEffect } from "react";
-import Link from "next/link";
+import type { Metadata } from "next";
+import { Bricolage_Grotesque, DM_Sans } from "next/font/google";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
-import { ArrowUpRight, Dumbbell } from "lucide-react";
-import { useCoachPlan } from "@/components/providers/CoachPlanProvider";
-import { getProfileImage } from "@/lib/media";
-const roles = [
-  [
-    "trainer",
-    "Trainer",
-    "Build plans and review your trainees’ progress.",
-    getProfileImage("trainer", "female"),
-  ],
-  [
-    "trainee",
-    "Trainee",
-    "Follow your approved plan and log your workouts.",
-    getProfileImage("trainee", "female"),
-  ],
-  [
-    "admin",
-    "Gym admin",
-    "Manage the roster, equipment and exercise library.",
-    getProfileImage("trainer", "male"),
-  ],
-];
+import Link from "next/link";
+import { ArrowRight, Dumbbell, Plus } from "lucide-react";
+import SessionRedirect from "./SessionRedirect";
+import styles from "./notebook.module.css";
+
+const display = Bricolage_Grotesque({
+  subsets: ["latin"],
+  variable: "--notebook-display",
+  display: "swap",
+});
+const body = DM_Sans({ subsets: ["latin"], display: "swap" });
+
+export const metadata: Metadata = {
+  title: "CoachPlan — Equipment-Aware Workout Builder",
+  description:
+    "Plan workouts, track sessions and manage your gym equipment in one place.",
+};
+
+const workspaces = [
+  {
+    role: "trainer",
+    name: "Trainer",
+    index: "01",
+    heading: "Make every session count.",
+    description:
+      "Write the plan, see who showed up, and adjust before next week.",
+    action: "Trainer sign in",
+    guide:
+      "Create workout plans, assign exercises and review trainee feedback.",
+    art: "planning-desk",
+    width: 488,
+    height: 280,
+  },
+  {
+    role: "trainee",
+    name: "Trainee",
+    index: "02",
+    heading: "Show up. Get stronger.",
+    description:
+      "Your plan, your sets, and a place to log what you actually lifted.",
+    action: "Trainee sign in",
+    guide:
+      "Follow your workouts, record completed sessions and request changes.",
+    art: "workout-log",
+    width: 464,
+    height: 220,
+  },
+  {
+    role: "admin",
+    name: "Gym admin",
+    index: "03",
+    heading: "Keep the gym running.",
+    description:
+      "Keep track of who's coaching, what's broken and what's on the floor.",
+    action: "Admin sign in",
+    guide: "Manage accounts, gym equipment and the exercise catalogue.",
+    art: "floor-plan",
+    width: 360,
+    height: 232,
+  },
+] as const;
+
 export default function PortalPicker() {
-  const { role } = useCoachPlan(),
-    router = useRouter();
-  useEffect(() => {
-    if (role) router.replace("/" + role);
-  }, [role, router]);
   return (
-    <main className="mx-auto flex min-h-dvh max-w-6xl flex-col justify-center px-5 py-10 sm:px-10">
-      <div className="flex items-center gap-3 text-2xl font-extrabold tracking-tight">
-        <Dumbbell className="text-brand" size={34} />
-        CoachPlan
-      </div>
-      <h1 className="mb-7 mt-12 text-4xl font-extrabold tracking-tight sm:text-5xl">
-        Choose your portal
-      </h1>
-      <div className="grid gap-5 md:grid-cols-3">
-        {roles.map(([path, label, description, src]) => (
-          <Link
-            key={path}
-            href={"/login/" + path}
-            className="panel group grid grid-cols-[92px_1fr] overflow-hidden transition-colors hover:border-brand md:block"
-          >
-            <div className="relative overflow-hidden md:aspect-[5/4]">
+    <div className={`${styles.paper} ${display.variable} ${body.className}`}>
+      <SessionRedirect />
+      <header className={styles.header}>
+        <div className={styles.wrap}>
+          <div className={styles.wordmark}>
+            <Dumbbell aria-hidden="true" size={30} strokeWidth={2.3} />
+            CoachPlan
+          </div>
+          <nav aria-label="On this page">
+            <a href="#about">About</a>
+            <a href="#role-guide">Role guide</a>
+          </nav>
+        </div>
+      </header>
+      <main className={styles.wrap}>
+        <div className={styles.intro}>
+          <div>
+            <p className={styles.kicker}>Plan. Train. Progress.</p>
+            <h1>Coaching, without the spreadsheets.</h1>
+          </div>
+          <p className={styles.description}>{metadata.description}</p>
+        </div>
+        <div className={styles.portals}>
+          {workspaces.map((w) => (
+            <Link
+              key={w.role}
+              href={`/login/${w.role}`}
+              aria-labelledby={`action-${w.role}`}
+              aria-describedby={`description-${w.role}`}
+              className={`${styles.portal} ${styles[w.role]}`}
+            >
+              <div className={styles.copy}>
+                <p className={styles.index}>
+                  <span>{w.index} /</span> {w.name}
+                </p>
+                <h2>{w.heading}</h2>
+                <p id={`description-${w.role}`}>{w.description}</p>
+              </div>
+              <span className={styles.action} id={`action-${w.role}`}>
+                {w.action} <ArrowRight size={19} aria-hidden="true" />
+              </span>
               <Image
-                fill
-                src={src}
+                src={`/notebook/${w.art}.svg`}
+                width={w.width}
+                height={w.height}
                 alt=""
+                aria-hidden="true"
+                unoptimized
                 loading="eager"
-                sizes="(min-width:768px) 350px, 92px"
-                className="object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]"
               />
-            </div>
-            <div className="p-5 sm:p-6">
-              <h2 className="flex items-center justify-between text-lg font-bold">
-                {label}
-                <ArrowUpRight className="text-brand" size={20} />
-              </h2>
-              <p className="mt-2 text-sm leading-relaxed text-secondary-text">
-                {description}
-              </p>
-            </div>
-          </Link>
-        ))}
-      </div>
-    </main>
+            </Link>
+          ))}
+        </div>
+        <div className={styles.support}>
+          <section id="role-guide">
+            <h2>Not sure where to start?</h2>
+            <details>
+              <summary>
+                Find your workspace <Plus aria-hidden="true" size={18} />
+              </summary>
+              <dl>
+                {workspaces.map((w) => (
+                  <div key={w.role}>
+                    <dt>{w.name}</dt>
+                    <dd>{w.guide}</dd>
+                  </div>
+                ))}
+              </dl>
+            </details>
+          </section>
+          <section id="about">
+            <h2>About</h2>
+            <p>
+              CoachPlan is an equipment-aware workout planning application
+              developed as a technical simulation project. It connects trainers,
+              trainees and gym administrators through workout planning, progress
+              tracking and equipment management.
+            </p>
+          </section>
+        </div>
+      </main>
+      <footer className={styles.footer}>
+        <div className={styles.wrap}>
+          <strong>CoachPlan — Equipment-Aware Workout Builder</strong>
+          <span>Developed by Kalyanakumar &amp; Samson · 2026</span>
+          <span>Technical Simulation Project</span>
+        </div>
+      </footer>
+    </div>
   );
 }

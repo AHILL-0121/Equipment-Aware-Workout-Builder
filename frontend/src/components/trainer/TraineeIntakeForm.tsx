@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
@@ -14,7 +14,6 @@ import {
   CheckCircle2,
   ShieldAlert,
   ShieldCheck,
-  Sparkles,
 } from "lucide-react";
 import { useCoachPlan } from "@/components/providers/CoachPlanProvider";
 import { GymLoader } from "@/components/motion/GymLoader";
@@ -85,9 +84,11 @@ export function TraineeIntakeForm() {
     },
   });
 
-  // Sync form when user switches active trainee
+  // Keyed by trainee. Default values already cover the initial render.
+  const loadedProfile = useRef(activeTrainee);
   useEffect(() => {
-    if (isDirty) return;
+    if (isDirty || loadedProfile.current === activeTrainee) return;
+    loadedProfile.current = activeTrainee;
     reset({
       trainee_id: activeTrainee.trainee_id,
       gender: activeTrainee.gender,
@@ -176,9 +177,9 @@ export function TraineeIntakeForm() {
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
-      className="rounded-2xl border border-[#E2E0D8] bg-white p-5 sm:p-6"
+      className="panel p-5 sm:p-6"
     >
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E2E0D8] pb-4">
+      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-hairline pb-4">
         <div className="flex items-center gap-3.5">
           <PersonaAvatar
             src={getProfileImage(
@@ -193,25 +194,25 @@ export function TraineeIntakeForm() {
           />
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#1B4332]">
+              <span className="eyebrow">
                 Training profile
               </span>
-              <span className="rounded-md bg-[#F7F6F2] px-2 py-0.5 font-mono text-[10px] text-[#525866]">
+              <span className="rounded-md bg-canvas px-2 py-0.5 text-xs text-secondary-text">
                 Intake
               </span>
             </div>
-            <h2 className="mt-1 text-lg font-bold tracking-tight text-[#14181F]">
+            <h2 className="mt-1 text-lg font-bold tracking-tight text-ink">
               {activeTrainee.name} · Training preferences
             </h2>
-            <p className="mt-0.5 text-xs text-[#525866]">
-              Review the intake with your trainee before creating a draft.
+            <p className="mt-0.5 text-xs text-secondary-text">
+              Review these preferences with your trainee before creating a draft.
             </p>
           </div>
         </div>
 
         <Link
           href="/trainer/builder"
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2E0D8] bg-[#F7F6F2] px-3 py-2 text-xs font-semibold text-[#14181F] hover:bg-[#EAE7DF]"
+          className="inline-flex items-center gap-1.5 rounded-md border border-hairline bg-canvas px-3 py-2 text-xs font-semibold text-ink hover:bg-surface-muted"
         >
           <span>Open builder</span>
           <ArrowRight className="h-3.5 w-3.5" />
@@ -228,10 +229,10 @@ export function TraineeIntakeForm() {
             transition={{ duration: 0.2, ease: ATHLETIC_EASE }}
             className="mt-4 overflow-hidden"
           >
-            <div className="flex items-start gap-3 rounded-xl border border-[#FCA5A5] bg-[#FEE2E2] p-4 text-[#B91C1C]">
+            <div className="flex items-start gap-3 rounded-md border border-status-alert/35 bg-alert-soft p-4 text-status-alert">
               <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0" />
               <div className="text-xs leading-relaxed">
-                <div className="font-bold uppercase tracking-wide">
+                <div className="font-bold">
                   Screening required
                 </div>
                 <p className="mt-0.5 text-[#991B1B]">
@@ -245,11 +246,11 @@ export function TraineeIntakeForm() {
       </AnimatePresence>
 
       {/* Primary Dropdown Grid */}
-      <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         <div>
           <label
             htmlFor="intake-trainee-id"
-            className="block text-xs font-semibold text-[#14181F]"
+            className="block text-[13px] font-semibold text-ink"
           >
             Trainee
           </label>
@@ -258,7 +259,7 @@ export function TraineeIntakeForm() {
             {...register("trainee_id", {
               onChange: (e) => setActiveTraineeId(e.target.value),
             })}
-            className="mt-1.5 w-full rounded-xl border border-[#E2E0D8] bg-[#F7F6F2]/60 px-3 py-2.5 text-sm font-medium text-[#14181F] outline-none focus:border-[#1B4332] focus:bg-white"
+            className="mt-1.5 w-full rounded-md border border-hairline bg-canvas/60 px-3 py-2.5 text-sm font-medium text-ink focus:border-brand focus:bg-surface"
           >
             {trainees.map((t) => (
               <option key={t.trainee_id} value={t.trainee_id}>
@@ -267,7 +268,7 @@ export function TraineeIntakeForm() {
             ))}
           </select>
           {errors.trainee_id ? (
-            <p className="mt-1 text-xs text-[#B91C1C]">
+            <p className="mt-1 text-xs text-status-alert">
               {errors.trainee_id.message}
             </p>
           ) : null}
@@ -276,14 +277,14 @@ export function TraineeIntakeForm() {
         <div>
           <label
             htmlFor="intake-gender"
-            className="block text-xs font-semibold text-[#14181F]"
+            className="block text-[13px] font-semibold text-ink"
           >
             Gender
           </label>
           <select
             id="intake-gender"
             {...register("gender")}
-            className="mt-1.5 w-full rounded-xl border border-[#E2E0D8] bg-[#F7F6F2]/60 px-3 py-2.5 text-sm font-medium text-[#14181F] outline-none focus:border-[#1B4332] focus:bg-white"
+            className="mt-1.5 w-full rounded-md border border-hairline bg-canvas/60 px-3 py-2.5 text-sm font-medium text-ink focus:border-brand focus:bg-surface"
           >
             {GENDERS.map((g) => (
               <option key={g} value={g}>
@@ -296,14 +297,14 @@ export function TraineeIntakeForm() {
         <div>
           <label
             htmlFor="intake-experience"
-            className="block text-xs font-semibold text-[#14181F]"
+            className="block text-[13px] font-semibold text-ink"
           >
             Experience level
           </label>
           <select
             id="intake-experience"
             {...register("experience_level")}
-            className="mt-1.5 w-full rounded-xl border border-[#E2E0D8] bg-[#F7F6F2]/60 px-3 py-2.5 text-sm font-medium text-[#14181F] outline-none focus:border-[#1B4332] focus:bg-white"
+            className="mt-1.5 w-full rounded-md border border-hairline bg-canvas/60 px-3 py-2.5 text-sm font-medium text-ink focus:border-brand focus:bg-surface"
           >
             {EXPERIENCE_LEVELS.map((lvl) => (
               <option key={lvl} value={lvl}>
@@ -316,14 +317,14 @@ export function TraineeIntakeForm() {
         <div>
           <label
             htmlFor="intake-goals"
-            className="block text-xs font-semibold text-[#14181F]"
+            className="block text-[13px] font-semibold text-ink"
           >
             Fitness goal
           </label>
           <select
             id="intake-goals"
             {...register("goals")}
-            className="mt-1.5 w-full rounded-xl border border-[#E2E0D8] bg-[#F7F6F2]/60 px-3 py-2.5 text-sm font-medium text-[#14181F] outline-none focus:border-[#1B4332] focus:bg-white"
+            className="mt-1.5 w-full rounded-md border border-hairline bg-canvas/60 px-3 py-2.5 text-sm font-medium text-ink focus:border-brand focus:bg-surface"
           >
             {GOALS.map((g) => (
               <option key={g} value={g}>
@@ -336,14 +337,14 @@ export function TraineeIntakeForm() {
         <div>
           <label
             htmlFor="intake-days"
-            className="block text-xs font-semibold text-[#14181F]"
+            className="block text-[13px] font-semibold text-ink"
           >
             Training days per week
           </label>
           <select
             id="intake-days"
             {...register("days_per_week", { valueAsNumber: true })}
-            className="mt-1.5 w-full rounded-xl border border-[#E2E0D8] bg-[#F7F6F2]/60 px-3 py-2.5 text-sm font-medium tabular-nums text-[#14181F] outline-none focus:border-[#1B4332] focus:bg-white"
+            className="mt-1.5 w-full rounded-md border border-hairline bg-canvas/60 px-3 py-2.5 text-sm font-medium tabular-nums text-ink focus:border-brand focus:bg-surface"
           >
             {DAYS_PER_WEEK_OPTIONS.map((d) => (
               <option key={d} value={d}>
@@ -357,9 +358,9 @@ export function TraineeIntakeForm() {
       {/* Multi-Select Restrictions */}
       <div className="mt-5">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold text-[#14181F]">
+          <span className="text-xs font-semibold text-ink">
             Restrictions{" "}
-            <span className="font-normal text-[#525866]">
+            <span className="font-normal text-secondary-text">
               ({watchedRestrictions.length} active)
             </span>
           </span>
@@ -383,28 +384,25 @@ export function TraineeIntakeForm() {
                 {RESTRICTIONS.map((res) => {
                   const selected = field.value?.includes(res);
                   return (
-                    <motion.button
+                    <button
                       key={res}
                       type="button"
-                      whileHover={{ y: -1 }}
-                      whileTap={{ scale: 0.97 }}
-                      transition={{ duration: 0.14, ease: ATHLETIC_EASE }}
                       aria-pressed={selected}
                       onClick={() => toggleRestriction(res)}
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                      className={`inline-flex items-center gap-1.5 min-h-9 rounded border px-3 py-1.5 text-[13px] font-semibold transition-colors ${
                         selected
-                          ? "border-[#B91C1C] bg-[#FEE2E2] text-[#B91C1C]"
-                          : "border-[#E2E0D8] bg-[#F7F6F2] text-[#525866] hover:border-[#C9C5B9] hover:text-[#14181F]"
+                          ? "border-status-alert bg-alert-soft text-status-alert"
+                          : "border-hairline bg-canvas text-secondary-text hover:border-brand-hover hover:text-ink"
                       }`}
                     >
                       {selected ? (
                         <AlertTriangle className="h-3.5 w-3.5" />
                       ) : null}
                       <span>{RESTRICTION_LABELS[res]}</span>
-                      <code className="font-mono text-[10px] opacity-75">
+                      <code className="text-xs opacity-75">
                         {res}
                       </code>
-                    </motion.button>
+                    </button>
                   );
                 })}
               </div>
@@ -416,9 +414,9 @@ export function TraineeIntakeForm() {
       {/* Multi-Select Available Equipment */}
       <div className="mt-5">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold text-[#14181F]">
+          <span className="text-xs font-semibold text-ink">
             Available equipment{" "}
-            <span className="font-normal text-[#525866]">
+            <span className="font-normal text-secondary-text">
               ({watchedEquipment.length} selected)
             </span>
           </span>
@@ -440,30 +438,27 @@ export function TraineeIntakeForm() {
                   const selected = field.value?.includes(eq);
                   const isOut = outOfServiceSet.has(eq);
                   return (
-                    <motion.button
+                    <button
                       key={eq}
                       type="button"
-                      whileHover={{ y: -1 }}
-                      whileTap={{ scale: 0.97 }}
-                      transition={{ duration: 0.14, ease: ATHLETIC_EASE }}
                       aria-pressed={!!selected}
                       onClick={() => toggleEq(eq)}
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                      className={`inline-flex items-center gap-1.5 min-h-9 rounded border px-3 py-1.5 text-[13px] font-semibold transition-colors ${
                         selected
                           ? isOut
-                            ? "border-[#D97706] bg-[#FEF3C7] text-[#D97706]"
-                            : "border-[#1B4332] bg-[#E8F1EC] text-[#1B4332]"
-                          : "border-[#E2E0D8] bg-[#F7F6F2] text-[#525866] hover:border-[#C9C5B9] hover:text-[#14181F]"
+                            ? "border-status-draft bg-draft-soft text-status-draft"
+                            : "border-brand bg-surface-muted text-brand"
+                          : "border-hairline bg-canvas text-secondary-text hover:border-brand-hover hover:text-ink"
                       }`}
                     >
                       {selected ? <Check className="h-3.5 w-3.5" /> : null}
                       <span>{EQUIPMENT_LABELS[eq]}</span>
                       {isOut ? (
-                        <span className="rounded bg-[#D97706]/15 px-1 py-0.5 font-mono text-[10px]">
-                          Out of Service
+                        <span className="rounded bg-status-draft/15 px-1 py-0.5 text-xs">
+                          Out of service
                         </span>
                       ) : null}
-                    </motion.button>
+                    </button>
                   );
                 })}
               </div>
@@ -471,7 +466,7 @@ export function TraineeIntakeForm() {
           }}
         />
         {errors.available_equipment ? (
-          <p className="mt-1.5 text-xs text-[#B91C1C]">
+          <p className="mt-1.5 text-xs text-status-alert">
             {errors.available_equipment.message}
           </p>
         ) : null}
@@ -480,12 +475,12 @@ export function TraineeIntakeForm() {
       {/* Confirmation Toggle & Submit Footer */}
       {compatibleExercises !== null ? (
         <div
-          className={`mt-5 flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-xs ${
+          className={`mt-5 flex flex-wrap items-center justify-between gap-2 rounded-md border px-3.5 py-2.5 text-xs ${
             compatibleExercises.length === 0
-              ? "border-[#FCA5A5] bg-[#FEE2E2]/60 text-[#B91C1C]"
+              ? "border-status-alert/35 bg-alert-soft/60 text-status-alert"
               : compatibleExercises.length < 4
-                ? "border-[#FCD34D] bg-[#FEF3C7]/60 text-[#92400E]"
-                : "border-[#BBF7D0] bg-[#DCFCE7]/50 text-[#15803D]"
+                ? "border-ochre bg-draft-soft/60 text-status-draft"
+                : "border-brand/25 bg-surface-muted/50 text-status-active"
           }`}
         >
           <div className="flex items-center gap-2 font-semibold">
@@ -499,41 +494,41 @@ export function TraineeIntakeForm() {
               {compatibleExercises.length === 1 ? "exercise" : "exercises"} found
             </span>
           </div>
-          <span className="text-[11px] opacity-90">
+          <span className="text-xs opacity-90">
             {compatibleExercises.length === 0
               ? "Add available equipment or adjust restrictions before generating."
               : compatibleExercises.length < 4
                 ? "Limited pool — draft will safely rotate these movements."
-                : "Ready for safe rule-based or ML draft generation."}
+                : "Ready to generate a rule-based or ML draft."}
           </span>
         </div>
       ) : null}
 
-      <div className="mt-4 flex flex-col gap-4 border-t border-[#E2E0D8] pt-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mt-4 flex flex-col gap-4 border-t border-hairline pt-5 sm:flex-row sm:items-center sm:justify-between">
         <Controller
           control={control}
           name="restriction_data_confirmed"
           render={({ field }) => (
-            <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-[#E2E0D8] bg-[#F7F6F2] px-3.5 py-2.5">
+            <label className="flex cursor-pointer items-center gap-3 py-1">
               <input
                 type="checkbox"
                 checked={field.value}
                 onChange={(e) => field.onChange(e.target.checked)}
-                className="h-4 w-4 rounded border-[#C9C5B9] accent-[#1B4332]"
+                className="h-4 w-4 rounded border-hairline accent-brand"
               />
               <div>
-                <div className="text-xs font-semibold text-[#14181F]">
+                <div className="text-xs font-semibold text-ink">
                   I reviewed restrictions with this trainee ·{" "}
                   <span
                     className={
-                      field.value ? "text-[#15803D]" : "text-[#B91C1C]"
+                      field.value ? "text-status-active" : "text-status-alert"
                     }
                   >
                     {field.value ? "Confirmed" : "Pending"}
                   </span>
                 </div>
-                <div className="text-[11px] text-[#525866]">
-                  Required before AI draft generation unlocks
+                <div className="text-xs text-secondary-text">
+                  Required to generate an AI draft
                 </div>
               </div>
             </label>
@@ -543,9 +538,8 @@ export function TraineeIntakeForm() {
         <TactileButton
           type="submit"
           disabled={isGenerating}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#1B4332] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#143326] disabled:opacity-60"
+          className="inline-flex items-center justify-center gap-2 rounded-md bg-brand px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-hover disabled:opacity-60"
         >
-          <Sparkles className="h-4 w-4" />
           <span>
             {isGenerating
               ? "Generating Draft…"
@@ -562,12 +556,12 @@ export function TraineeIntakeForm() {
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className={`mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 text-xs font-medium ${
+            className={`mt-4 flex flex-wrap items-center justify-between gap-3 rounded-md border px-4 py-3 text-xs font-medium ${
               activeFeedback.error
-                ? "border-[#FCA5A5] bg-[#FEE2E2] text-[#B91C1C]"
+                ? "border-status-alert/35 bg-alert-soft text-status-alert"
                 : activeFeedback.abstained
-                  ? "border-[#FCD34D] bg-[#FEF3C7] text-[#92400E]"
-                  : "border-[#86EFAC] bg-[#DCFCE7] text-[#15803D]"
+                  ? "border-ochre bg-draft-soft text-status-draft"
+                  : "border-brand/25 bg-surface-muted text-status-active"
             }`}
           >
             <div className="flex flex-wrap items-center gap-2">
@@ -578,7 +572,7 @@ export function TraineeIntakeForm() {
               )}
               <span>{activeFeedback.message}</span>
               {activeFeedback.source ? (
-                <span className="rounded-md bg-white/70 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#14181F]">
+                <span className="rounded-md bg-white/70 px-2 py-0.5 text-xs font-bold text-ink">
                   {describePlanSource(activeFeedback.source).label}
                 </span>
               ) : null}
@@ -586,7 +580,7 @@ export function TraineeIntakeForm() {
             {!activeFeedback.abstained && !activeFeedback.error ? (
               <Link
                 href="/trainer/builder"
-                className="inline-flex items-center gap-1 rounded-lg bg-[#15803D] px-3 py-1.5 font-semibold text-white hover:bg-[#166534]"
+                className="inline-flex items-center gap-1 rounded-md bg-status-active px-3 py-1.5 font-semibold text-white hover:bg-brand"
               >
                 <span>Review Draft in Builder</span>
                 <ArrowRight className="h-3.5 w-3.5" />

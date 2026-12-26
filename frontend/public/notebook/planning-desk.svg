@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="488" height="280" viewBox="0 0 488 280" aria-hidden="true" focusable="false">
+  <rect width="488" height="280" fill="#183D2D"/>
+  <g fill="none" stroke="#172C23" stroke-width="2" stroke-linejoin="miter" stroke-linecap="butt" font-family="DM Sans, Arial, sans-serif" font-weight="650" font-size="15" style="font-variant-numeric:tabular-nums">
+    <!-- Two offset leaves and a three-day planning grid. -->
+    <g transform="rotate(-6 193 139)">
+      <path fill="#C5A46C" d="M64 46H325V236H64Z"/>
+      <path fill="#E9EBDD" d="M68 40H328V232H68Z"/>
+      <path fill="#F6F4ED" d="M74 33H334V226H74Z"/>
+      <path stroke="#D2D6C9" stroke-width="1.2" d="M95 34V225"/>
+      <g fill="#183D2D" stroke="none">
+        <circle cx="85" cy="65" r="3.5"/><circle cx="85" cy="129" r="3.5"/><circle cx="85" cy="193" r="3.5"/>
+        <path d="M108 48H166V54H108Z M170 48H186V54H170Z"/>
+      </g>
+      <path d="M107 63H318"/>
+      <path stroke-width="1.2" stroke="#60675F" d="M260 53H318M268 49L264 57M282 49L278 57M296 49L292 57"/>
+      <path fill="#E9EBDD" stroke="none" d="M108 75H316V165H108Z"/>
+      <path fill="#C5A46C" stroke="none" d="M108 75H177V100H108Z"/>
+      <path stroke-width="1.2" stroke="#34654A" d="M108 75H316V165H108ZM177 75V165M246 75V165M108 100H316"/>
+      <g stroke="none" fill="#172C23" text-anchor="middle">
+        <text x="142" y="93">Mon</text><text x="212" y="93">Wed</text><text x="281" y="93">Fri</text>
+      </g>
+      <path stroke-width="1.35" stroke="#60675F" d="M119 114H161M119 124H152M119 134H163M188 114H228M188 124H220M188 134H232M257 114H298M257 124H283M257 134H293"/>
+      <path stroke="#34654A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M124 150l5 5q6-9 16-15M195 149q4 2 6 6l13-14"/>
+      <text fill="#172C23" stroke="none" x="108" y="186">Sets</text>
+      <text fill="#172C23" stroke="none" x="185" y="186">Reps</text>
+      <path stroke="#60675F" stroke-width="1.2" d="M108 211H161M185 211H239"/>
+      <path stroke="#34654A" stroke-width="2" stroke-linecap="round" d="M117 195l-2 11m9-11-2 10m9-11-2 11M192 196l-2 10m9-11-2 11m9-12-3 11m10-10-3 11m-22-1 28-9"/>
+      <!-- Bent brass paper clip -->
+      <path stroke="#172C23" stroke-width="4.8" stroke-linecap="round" d="M204 31v-3c0-9 14-9 14 0v19c0 8-10 8-10 1V36"/>
+      <path stroke="#C5A46C" stroke-width="2.4" stroke-linecap="round" d="M204 31v-3c0-9 14-9 14 0v19c0 8-10 8-10 1V36"/>
+    </g>
+    <!-- Review slip, held with a folded index tab. -->
+    <g transform="translate(4 7) rotate(4 314 166)">
+      <path fill="#D2D6C9" d="M253 99H372V244H253Z"/>
+      <path fill="#F6F4ED" d="M249 94H369V239H249Z"/>
+      <path fill="#C5A46C" d="M331 89H353V123L342 116L331 123Z"/>
+      <text fill="#183D2D" stroke="none" x="263" y="119" font-size="16">Review</text>
+      <path d="M264 130H354"/>
+      <path stroke-width="1.2" stroke="#60675F" d="M265 143h13v13h-13zM265 167h13v13h-13zM265 191h13v13h-13zM289 150H349M289 174H338M289 198H351"/>
+      <path stroke-linecap="round" stroke-linejoin="round" stroke="#34654A" stroke-width="2.2" d="M267 147l5 6q5-9 13-15M266 172q4 1 7 5l11-14"/>
+      <path stroke="#D2D6C9" stroke-width="1.2" d="M264 220H353"/>
+    </g>
+    <!-- Sharpened pencil, two facets and a ribbed ferrule. -->
+    <g transform="translate(2 0) rotate(18 416 139)">
+      <rect x="407" y="36" width="18" height="161" fill="#C5A46C"/>
+      <path fill="#F6F4ED" d="M407 197l9 29 9-29-5-4-4 4-5-4z"/>
+      <path stroke-width="1.2" d="M411 194V56M420 194V56"/>
+      <path fill="#F6F4ED" d="M407 41V32Q407 29 410 29H422Q425 29 425 32V41Z"/>
+      <path fill="#D2D6C9" d="M406 41H426V55H406Z"/>
+      <path stroke-width="1.2" d="M406 45H426M406 51H426"/>
+      <path fill="#172C23" stroke="#C5A46C" stroke-width="1.2" stroke-linejoin="round" d="M413 217H419L416 226Z"/>
+    </g>
+  </g>
+</svg>

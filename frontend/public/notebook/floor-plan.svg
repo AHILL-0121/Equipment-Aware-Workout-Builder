@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="232" viewBox="0 0 360 232" aria-hidden="true" focusable="false">
+  <rect width="360" height="232" fill="#E9EBDD"/>
+  <g fill="none" stroke="#183D2D" stroke-width="2" stroke-linejoin="miter" stroke-linecap="butt" font-family="DM Sans, Arial, sans-serif" font-weight="650" font-size="14" style="font-variant-numeric:tabular-nums">
+    <!-- Extension lines and architectural ticks. -->
+    <g stroke-width="1.2" stroke="#60675F">
+      <path d="M39 28V10M313 28V10M32 19H320M34 24L44 14M308 24L318 14M29 38H12M29 194H12M21 31V201M16 43L26 33M16 199L26 189M138 15V23M224 15V23"/>
+      <path stroke-dasharray="4 5" d="M138 38V134M224 38V134M46 135H306"/>
+    </g>
+    <!-- Solid perimeter except for the door leaf, the swing and two windows. -->
+    <path stroke-width="6" stroke-linejoin="miter" d="M155 194H39V38H313V194H210"/>
+    <path stroke-width="1.2" d="M155 194V141H158V194ZM210 194A52 52 0 0 0 158 142"/>
+    <path stroke="#E9EBDD" stroke-width="7" d="M73 38H111M253 38H291"/>
+    <path stroke-width="1.2" d="M72 36H112V40H72ZM252 36H292V40H252ZM92 36V40M272 36V40"/>
+    <!-- Rack uprights, plates and lifting area. -->
+    <path stroke="#34654A" stroke-width="1.2" stroke-dasharray="6 5" d="M54 50H126V110H54Z"/>
+    <path fill="#D2D6C9" d="M68 59H112V100H106V65H74V100H68Z"/>
+    <path stroke-width="3" d="M52 82H128"/>
+    <path fill="#183D2D" d="M59 71H64V93H59ZM116 71H121V93H116Z"/>
+    <path stroke-width="1.2" d="M56 75V89M124 75V89M65 101H77M103 101H115"/>
+    <g fill="#F6F4ED" stroke-width="1.6">
+      <path d="M68 59H74V65H68ZM106 59H112V65H106Z"/>
+    </g>
+    <!-- Adjustable bench, hinges and feet. -->
+    <path stroke-width="1.2" stroke-dasharray="6 5" stroke="#34654A" d="M151 50H211V110H151Z"/>
+    <path stroke-width="3" d="M162 58H200M164 102H198M181 58V102"/>
+    <rect x="169" y="54" width="24" height="34" rx="3" fill="#34654A"/>
+    <rect x="169" y="92" width="24" height="13" rx="3" fill="#D2D6C9"/>
+    <path stroke="#E9EBDD" stroke-width="1.2" d="M173 58V83H189"/>
+    <!-- Twin weight stacks, cables and foot plates. -->
+    <path fill="#D2D6C9" d="M239 56H298V62H277L272 73H265L260 62H239Z"/>
+    <path fill="#F6F4ED" d="M239 53H252V92H239ZM285 53H298V92H285Z"/>
+    <path stroke-width="1.2" d="M242 59H249M242 64H249M242 69H249M242 74H249M242 79H249M288 59H295M288 64H295M288 69H295M288 74H295M288 79H295M246 87L257 101M292 87L281 101"/>
+    <path stroke-width="3" d="M252 104L261 97M276 97L285 104"/>
+    <circle cx="246" cy="87" r="3" fill="#C5A46C"/><circle cx="292" cy="87" r="3" fill="#C5A46C"/>
+    <g fill="#172C23" stroke="none" font-size="14" text-anchor="middle">
+      <text x="90" y="126">Rack</text><text x="181" y="126">Bench</text><text x="268" y="126">Station</text>
+    </g>
+    <!-- Plate storage and circulation path. -->
+    <path fill="#F6F4ED" d="M55 150H136V179H55Z"/>
+    <g fill="#D2D6C9" stroke-width="1.8">
+      <circle cx="71" cy="164.5" r="10"/><circle cx="96" cy="164.5" r="9"/><circle cx="120" cy="164.5" r="7"/>
+    </g>
+    <path stroke-width="1.3" d="M57 164.5H134"/>
+    <g fill="#F6F4ED" stroke-width="1.4"><circle cx="71" cy="164.5" r="3.5"/><circle cx="96" cy="164.5" r="3"/><circle cx="120" cy="164.5" r="2.5"/></g>
+    <path stroke-width="1.2" stroke-dasharray="4 5" d="M188 210V190Q188 162 215 162H234"/>
+    <path stroke-width="1.5" d="M227 157L234 162L227 167"/>
+    <!-- A punched service tag tied to the frame. -->
+    <g transform="rotate(-13 291 179)">
+      <path fill="#C5A46C" stroke="#172C23" d="M249 167L263 157H334V198H263L249 188Z"/>
+      <circle cx="262" cy="177.5" r="4" fill="#E9EBDD" stroke-width="1.6"/>
+      <path stroke-width="1.2" d="M273 159V196" stroke-dasharray="3 3"/>
+      <text x="280" y="183" stroke="none" fill="#172C23" font-size="15">Check</text>
+    </g>
+    <path stroke="#172C23" stroke-width="1.5" stroke-linecap="round" d="M262 184C245 183 236 154 259 147C289 138 315 169 317 145Q317 137 310 142M262 183Q254 176 253 168"/>
+
+  </g>
+</svg>

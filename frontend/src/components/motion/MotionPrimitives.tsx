@@ -18,12 +18,12 @@ export const STAGGER_CONTAINER = {
 };
 
 export const STAGGER_ITEM = {
-  hidden: { opacity: 0, y: 10 },
+  hidden: { opacity: 0, y: 0 },
   visible: {
     opacity: 1,
     y: 0,
     transition: {
-      duration: 0.2,
+      duration: 0.15,
       ease: ATHLETIC_EASE,
     },
   },
@@ -83,8 +83,6 @@ export function TactileButton({
       title={title}
       disabled={disabled}
       onClick={onClick}
-      whileHover={disabled ? undefined : { y: -1, scale: 1.01 }}
-      whileTap={disabled ? undefined : { scale: 0.98 }}
       transition={{ duration: 0.16, ease: ATHLETIC_EASE }}
       className={className}
     >
@@ -103,22 +101,19 @@ export function AnimatedStatusBadge({
   const config =
     status === "ACTIVE"
       ? {
-          label: "Approved & Active",
-          bg: "bg-[#DCFCE7] border-[#86EFAC] text-[#15803D]",
-          dot: "bg-[#15803D]",
+          label: "Approved and active",
+          bg: "bg-surface-muted border-brand/25 text-status-active",
           Icon: CheckCircle2,
         }
       : status !== "DRAFT"
         ? {
             label: status.replaceAll("_", " "),
-            bg: "bg-[#FEE2E2] border-[#FCA5A5] text-[#B91C1C]",
-            dot: "bg-[#B91C1C]",
+            bg: "bg-alert-soft border-status-alert/35 text-status-alert",
             Icon: RotateCcw,
           }
         : {
-            label: "Draft • Pending Review",
-            bg: "bg-[#FEF3C7] border-[#FCD34D] text-[#D97706]",
-            dot: "bg-[#D97706]",
+            label: "Draft · Pending review",
+            bg: "bg-draft-soft border-ochre text-status-draft",
             Icon: Clock,
           };
 
@@ -128,16 +123,16 @@ export function AnimatedStatusBadge({
     <AnimatePresence mode="wait">
       <motion.span
         key={`${status}-${version ?? ""}`}
-        initial={{ opacity: 0, scale: 0.92, y: -3 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.92, y: 3 }}
-        transition={{ duration: 0.2, ease: ATHLETIC_EASE }}
-        className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold tracking-tight ${config.bg}`}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.15, ease: ATHLETIC_EASE }}
+        className={`inline-flex items-center gap-1.5 rounded px-2 py-1 text-xs font-semibold tracking-tight ${config.bg}`}
       >
         <Icon className="h-3.5 w-3.5 shrink-0" />
         <span>{config.label}</span>
         {version ? (
-          <span className="ml-0.5 rounded bg-black/5 px-1.5 py-0.5 font-mono text-[11px] tabular-nums">
+          <span className="ml-0.5 rounded bg-black/5 px-1.5 py-0.5 text-xs tabular-nums">
             {version}
           </span>
         ) : null}
@@ -154,13 +149,7 @@ export function HoverLiftCard({
   className?: string;
 }) {
   return (
-    <motion.div
-      whileHover={{ y: -2 }}
-      transition={{ duration: 0.18, ease: ATHLETIC_EASE }}
-      className={className}
-    >
-      {children}
-    </motion.div>
+    <div className={className}>{children}</div>
   );
 }
 
@@ -173,9 +162,9 @@ export function SlideDrawer({
 }) {
   return (
     <motion.div
-      initial={{ opacity: 0, x: 14 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ duration: 0.2, ease: ATHLETIC_EASE }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.15, ease: ATHLETIC_EASE }}
       className={className}
     >
       {children}

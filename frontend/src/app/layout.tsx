@@ -1,20 +1,14 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
+import { Bricolage_Grotesque, DM_Sans } from "next/font/google";
 import { CoachPlanProvider } from "@/components/providers/CoachPlanProvider";
 import "./globals.css";
 
-const plusJakarta = Plus_Jakarta_Sans({
-  variable: "--font-sans-display",
+const display = Bricolage_Grotesque({
   subsets: ["latin"],
+  variable: "--notebook-display",
   display: "swap",
 });
-
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-mono-code",
-  subsets: ["latin"],
-  display: "swap",
-  preload: false,
-});
+const body = DM_Sans({ subsets: ["latin"], display: "swap" });
 
 export const metadata: Metadata = {
   title: "CoachPlan • Equipment-Aware Personal Training Workout Builder",
@@ -30,9 +24,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${plusJakarta.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${display.variable} ${body.className} h-full antialiased`}
     >
-      <body className="min-h-full bg-[#F7F6F2] text-[#14181F] font-sans">
+      <body className="min-h-full bg-canvas text-ink">
         <CoachPlanProvider>{children}</CoachPlanProvider>
       </body>
     </html>

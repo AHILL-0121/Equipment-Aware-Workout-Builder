@@ -2,13 +2,13 @@
 import { workspacePage } from "@/components/layout/AppShell";
 
 import React from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
   Search,
   AlertTriangle,
   ArrowUpRight,
   CheckCircle2,
-  ClipboardCheck,
   ShieldAlert,
   ShieldCheck,
 } from "lucide-react";
@@ -22,13 +22,29 @@ import {
 } from "@/components/motion/MotionPrimitives";
 import { getProfileImage } from "@/lib/media";
 import { useCoachPlan } from "@/components/providers/CoachPlanProvider";
-import { TraineeIntakeForm } from "@/components/trainer/TraineeIntakeForm";
 import {
+  adherenceLabel,
   EXPERIENCE_LABELS,
   GENDER_LABELS,
   GOAL_LABELS,
   RESTRICTION_LABELS,
 } from "@/lib/schemas";
+
+const TraineeIntakeForm = dynamic(
+  () =>
+    import("@/components/trainer/TraineeIntakeForm").then(
+      (m) => m.TraineeIntakeForm,
+    ),
+  {
+    loading: () => (
+      <div
+        role="status"
+        aria-label="Loading training preferences"
+        className="panel h-64 animate-pulse"
+      />
+    ),
+  },
+);
 
 function TrainerPortalPage() {
   const [search, setSearch] = React.useState("");
@@ -40,7 +56,8 @@ function TrainerPortalPage() {
     setActiveTraineeId,
     activePlans,
     draftPlans,
-    sessionLogs,
+    pending_feedback: pendingFeedbackCount,
+    adherence_pct,
   } = useCoachPlan();
 
   const visible = trainees.filter(
@@ -50,74 +67,44 @@ function TrainerPortalPage() {
         field?.toLowerCase().includes(search.trim().toLowerCase()),
       ),
   );
-  const pendingFeedbackCount = sessionLogs.filter(
-    (l) => !l.trainer_reviewed && l.feedback,
-  ).length;
-
-  const avgAdherence =
-    trainees.length > 0
-      ? Math.round(
-          trainees.reduce((acc, t) => acc + t.adherence_rate, 0) /
-            trainees.length,
-        )
-      : 0;
 
   return (
     <>
       <div className="space-y-6">
-        <section className="overflow-hidden rounded-2xl border border-[#E2E0D8] bg-[#14181F] bg-athletic-grid p-4 sm:p-6 text-white">
-          <div className="flex flex-col gap-6 xl:flex-row xl:items-center xl:justify-between">
-            <div className="flex items-start gap-4 sm:items-center">
+        <section>
+          <div className="profile-header">
+            <div className="flex items-center gap-4">
               <PersonaAvatar
                 src={getProfileImage("trainer", trainer.gender)}
-                alt={`${trainer.name} wearing TRAINER shirt`}
+                alt={`${trainer.name} profile`}
                 initials={trainer.initials}
                 fallbackTag="TRAINER"
                 size="banner"
                 accent="emerald"
               />
               <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-full bg-[#1B4332] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#86EFAC]">
-                    {trainer.id} • TRAINER
-                  </span>
-                  <span className="text-xs text-[#9CA3AF]">
-                    {trainer.facility}
-                  </span>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-secondary-text">
+                  <span className="eyebrow">{trainer.id} · Trainer</span>
+                  <span>{trainer.facility}</span>
                 </div>
-                <h1 className="mt-1.5 text-xl font-bold tracking-tight text-white sm:text-2xl">
-                  {trainer.name}
-                </h1>
-                <p className="mt-1 text-xs text-[#CBD5E1]">
+                <h1 className="page-title my-1">{trainer.name}</h1>
+                <p className="text-sm text-secondary-text">
                   {trainer.title} · {trainer.credentials}
                 </p>
               </div>
             </div>
-
-            <div className="grid grid-cols-3 gap-3 sm:gap-4">
-              <div className="rounded-xl border border-white/10 bg-[#1D232D] px-4 py-3">
-                <div className="text-[11px] font-medium text-[#9CA3AF]">
-                  Trainees
-                </div>
-                <div className="mt-1 text-xl font-bold tabular-nums text-white">
-                  {trainer.active_caseload}
-                </div>
+            <div className="profile-stats shrink-0">
+              <div>
+                Trainees
+                <strong>{trainer.active_caseload}</strong>
               </div>
-              <div className="rounded-xl border border-white/10 bg-[#1D232D] px-4 py-3">
-                <div className="text-[11px] font-medium text-[#9CA3AF]">
-                  Feedback
-                </div>
-                <div className="mt-1 text-xl font-bold tabular-nums text-[#FCD34D]">
-                  {pendingFeedbackCount}
-                </div>
+              <div>
+                Feedback
+                <strong>{pendingFeedbackCount}</strong>
               </div>
-              <div className="rounded-xl border border-white/10 bg-[#1D232D] px-4 py-3">
-                <div className="text-[11px] font-medium text-[#9CA3AF]">
-                  Adherence
-                </div>
-                <div className="mt-1 text-xl font-bold tabular-nums text-[#86EFAC]">
-                  {avgAdherence}%
-                </div>
+              <div>
+                Adherence
+                <strong>{adherenceLabel(adherence_pct)}</strong>
               </div>
             </div>
           </div>
@@ -133,7 +120,6 @@ function TrainerPortalPage() {
                 (t) => t.trainee_id === activeTrainee.trainee_id,
               ) && (
                 <Link href="/trainer/builder" className="btn">
-                  <ClipboardCheck size={16} />
                   {draftPlans[activeTrainee.trainee_id]
                     ? "Review draft"
                     : "Open builder"}{" "}
@@ -174,9 +160,9 @@ function TrainerPortalPage() {
             <p className="panel p-6 text-sm text-secondary-text">
               {trainees.length
                 ? pending && !search
-                  ? "All caught up. No drafts need approval."
+                  ? "No drafts need approval."
                   : "No matching trainees. Try another name or clear the filters."
-                : "Your roster is empty. Trainees will appear here when the admin assigns them to you."}
+                : "No trainees assigned yet. Your gym admin can assign them to you."}
             </p>
           )}
           <StaggerList className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] gap-4">
@@ -193,10 +179,10 @@ function TrainerPortalPage() {
                       type="button"
                       aria-pressed={isSelected}
                       onClick={() => setActiveTraineeId(trainee.trainee_id)}
-                      className={`h-full w-full text-left rounded-2xl border p-4 transition-all ${
+                      className={`h-full w-full text-left rounded-md border p-4 transition-colors ${
                         isSelected
-                          ? "border-[#1B4332] bg-white ring-2 ring-[#1B4332]/15"
-                          : "border-[#E2E0D8] bg-white hover:border-[#C9C5B9]"
+                          ? "border-brand bg-surface-muted"
+                          : "border-hairline bg-surface hover:border-brand-hover"
                       }`}
                     >
                       <div className="flex items-start justify-between gap-3">
@@ -211,47 +197,47 @@ function TrainerPortalPage() {
                           />
                           <div>
                             <div className="flex flex-wrap items-center gap-1.5">
-                              <span className="font-bold text-sm text-[#14181F]">
+                              <span className="font-semibold text-base text-ink">
                                 {trainee.name}
                               </span>
-                              <span className="rounded bg-[#F7F6F2] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#525866]">
+                              <span className="text-xs text-secondary-text">
                                 {trainee.trainee_id}
                               </span>
                             </div>
-                            <div className="mt-0.5 text-xs text-[#525866]">
+                            <div className="mt-0.5 text-[13px] text-secondary-text">
                               {GENDER_LABELS[trainee.gender]} •{" "}
                               {EXPERIENCE_LABELS[trainee.experience_level]} •{" "}
                               {GOAL_LABELS[trainee.goals].split(" ")[0]}
                             </div>
                           </div>
                         </div>
-                        <span className="shrink-0 whitespace-nowrap font-mono text-xs font-bold tabular-nums text-[#15803D]">
-                          {trainee.adherence_rate}%
+                        <span className="shrink-0 whitespace-nowrap text-sm font-bold tabular-nums text-status-active">
+                          {adherenceLabel(trainee.adherence_rate)}
                         </span>
                       </div>
 
-                      <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                      <div className="mt-2 flex flex-wrap items-center gap-1.5">
                         {trainee.restrictions.length > 0
                           ? trainee.restrictions.map((r) => (
                               <span
                                 key={r}
-                                className="inline-flex items-center gap-1 rounded-full bg-[#FEE2E2] px-2 py-0.5 text-[11px] font-semibold text-[#B91C1C]"
+                                className="inline-flex items-center gap-1 rounded bg-alert-soft px-2 py-0.5 text-xs font-semibold text-status-alert"
                               >
                                 <AlertTriangle className="h-3 w-3" />
                                 {RESTRICTION_LABELS[r]}
                               </span>
                             ))
                           : trainee.restriction_data_confirmed && (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-[#DCFCE7] px-2 py-0.5 text-[11px] font-semibold text-[#15803D]">
+                              <span className="inline-flex items-center gap-1 text-xs font-semibold text-status-active">
                                 <CheckCircle2 className="h-3 w-3" />
                                 No restrictions
                               </span>
                             )}
                       </div>
 
-                      <div className="mt-3 flex items-center justify-between border-t border-[#E2E0D8] pt-3">
+                      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-hairline pt-3">
                         {!trainee.restriction_data_confirmed ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#B91C1C]">
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-status-alert">
                             <ShieldAlert className="h-3.5 w-3.5" />
                             Review screening
                           </span>
@@ -261,13 +247,13 @@ function TrainerPortalPage() {
                             version={plan.version}
                           />
                         ) : (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#525866]">
-                            <ShieldCheck className="h-3.5 w-3.5 text-[#15803D]" />
+                          <span className="inline-flex items-center gap-1 text-xs font-medium text-secondary-text">
+                            <ShieldCheck className="h-3.5 w-3.5 text-status-active" />
                             Ready for a draft
                           </span>
                         )}
 
-                        <span className="font-mono text-[11px] tabular-nums text-[#525866]">
+                        <span className="text-xs tabular-nums text-secondary-text">
                           {trainee.days_per_week}d/wk
                         </span>
                       </div>

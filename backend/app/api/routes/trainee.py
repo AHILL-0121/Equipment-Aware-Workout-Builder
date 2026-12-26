@@ -1,6 +1,7 @@
+from datetime import date
 from uuid import UUID
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Query
 from sqlalchemy import select
 
 from app.core.dependencies import DB, Coach, Member
@@ -8,6 +9,7 @@ from app.models import Log, Trainee
 from app.repositories.access import required, trainee
 from app.schemas import FeedbackRequest, LogRequest
 from app.services import progress as svc
+from app.services.trainer_progress import Period, report
 from app.services.workouts import view
 from app.utils.dates import local_date
 
@@ -66,6 +68,21 @@ def progress(actor: Member, db: DB):
 @router.get("/trainee/workout/history")
 def history(actor: Member, db: DB):
     return progress(actor, db)["sessionLogs"]
+
+
+@router.get("/trainer/progress")
+def trainer_progress(
+    actor: Coach,
+    db: DB,
+    period: Period = "6w",
+    start: date | None = None,
+    end: date | None = None,
+    trainee_id: str = Query("", max_length=64),
+    q: str = Query("", max_length=100),
+    page: int = Query(1, ge=1, le=1000000),
+    size: int = Query(10, ge=1, le=50),
+):
+    return report(db, actor, period, start, end, trainee_id, q, page, size)
 
 
 @router.get("/trainer/trainees/{code}/progress")

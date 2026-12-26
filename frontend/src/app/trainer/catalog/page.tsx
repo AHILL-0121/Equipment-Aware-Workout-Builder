@@ -5,12 +5,9 @@ import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { exerciseOptions } from "@/lib/adminQueries";
 import Link from "next/link";
-import { motion } from "motion/react";
 import {
   AlertTriangle,
   CheckCircle2,
-  Dumbbell,
-  Filter,
   ShieldAlert,
 } from "lucide-react";
 
@@ -124,52 +121,51 @@ function TrainerCatalogPage() {
   return (
     <>
       <div className="space-y-6">
-        <section className="flex flex-col gap-3 rounded-2xl border border-[#E2E0D8] bg-white p-6 sm:flex-row sm:items-center sm:justify-between">
+        <section className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#1B4332]">
-              Trainer Reference View • Read-Only Station Status
+            <span className="eyebrow">
+              Trainer reference · Read only
             </span>
-            <h1 className="mt-1 text-xl font-bold tracking-tight text-[#14181F]">
-              Equipment Status &amp; Verified Exercise Catalogue
+            <h1 className="mt-1 page-title">
+              Gym equipment and exercises
             </h1>
-            <p className="mt-0.5 text-xs text-[#525866]">
-              Live facility uptime set by Gym Admin. Out-of-service stations are
-              automatically excluded during AI draft synthesis.
+            <p className="mt-1.5 text-sm text-secondary-text">
+              The gym admin updates availability. AI drafts exclude stations that are out of service.
             </p>
           </div>
-          <div className="flex items-center gap-3 font-mono text-xs tabular-nums">
-            <span className="rounded-lg border border-[#E2E0D8] bg-[#F7F6F2] px-3 py-2 font-semibold text-[#15803D]">
-              {equipmentInventory.length - outOfServiceItems.length} Available
+          <div className="flex shrink-0 flex-wrap items-center gap-3 text-sm tabular-nums">
+            <span className="font-semibold text-status-active">
+              {equipmentInventory.length - outOfServiceItems.length} available
             </span>
             <span
-              className={`rounded-lg border px-3 py-2 font-semibold ${
+              className={`border-l border-hairline pl-3 font-semibold ${
                 outOfServiceItems.length > 0
-                  ? "border-[#FCA5A5] bg-[#FEE2E2] text-[#B91C1C]"
-                  : "border-[#E2E0D8] bg-[#F7F6F2] text-[#525866]"
+                  ? "text-status-alert"
+                  : "text-secondary-text"
               }`}
             >
-              {outOfServiceItems.length} Out of Service
+              {outOfServiceItems.length} out of service
             </span>
           </div>
         </section>
 
         {impactedPlans.length > 0 ? (
-          <section className="rounded-2xl border-2 border-[#FCA5A5] bg-[#FEE2E2]/70 p-5">
+          <section className="rounded-md border-2 border-status-alert/35 bg-alert-soft/70 p-5">
             <div className="flex items-start gap-3">
-              <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#B91C1C]" />
+              <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-status-alert" />
               <div className="flex-1 text-xs">
-                <div className="font-bold uppercase tracking-wide text-[#B91C1C]">
-                  Active Workout Plan Conflict Detected
+                <div className="font-bold text-status-alert">
+                  Equipment unavailable for active plans
                 </div>
                 <ul className="mt-2 space-y-1.5">
                   {impactedPlans.map((imp) => (
                     <li
                       key={imp.traineeId}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white/80 px-3 py-2"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-white/80 px-3 py-2"
                     >
-                      <span className="font-semibold text-[#14181F]">
+                      <span className="font-semibold text-ink">
                         {imp.traineeName} ({imp.traineeId}):{" "}
-                        <span className="font-normal text-[#525866]">
+                        <span className="font-normal text-secondary-text">
                           Uses{" "}
                           {imp.equipment
                             .map((e) => EQUIPMENT_LABELS[e])
@@ -179,9 +175,9 @@ function TrainerCatalogPage() {
                       </span>
                       <Link
                         href="/trainer/builder"
-                        className="font-semibold text-[#B91C1C] underline"
+                        className="font-semibold text-status-alert underline"
                       >
-                        Substitute in Builder
+                        Substitute in builder
                       </Link>
                     </li>
                   ))}
@@ -193,30 +189,30 @@ function TrainerCatalogPage() {
 
         {/* Read-Only Station Status */}
         <section>
-          <h2 className="mb-3 text-sm font-bold uppercase tracking-wider text-[#525866]">
-            Floor Station Uptime
+          <h2 className="mb-3 font-semibold text-ink">
+            Station availability
           </h2>
-          <StaggerList className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+          <StaggerList className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {equipmentInventory.map((item) => {
               const isAvailable = item.status === "Available";
               return (
                 <StaggerItem key={item.type}>
                   <HoverLiftCard
-                    className={`h-full rounded-2xl border p-4 ${
+                    className={`h-full rounded-md border p-4 ${
                       isAvailable
-                        ? "border-[#E2E0D8] bg-white"
-                        : "border-[#FCA5A5] bg-[#FEE2E2]/45"
+                        ? "border-hairline bg-surface"
+                        : "border-status-alert/35 bg-alert-soft/45"
                     }`}
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <span className="rounded bg-[#F7F6F2] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#525866]">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <span className="text-xs text-secondary-text">
                         {item.type}
                       </span>
                       <span
-                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                        className={`inline-flex items-center gap-1 text-xs font-semibold ${
                           isAvailable
-                            ? "bg-[#DCFCE7] text-[#15803D]"
-                            : "bg-[#FEE2E2] text-[#B91C1C]"
+                            ? "text-status-active"
+                            : "text-status-alert"
                         }`}
                       >
                         {isAvailable ? (
@@ -227,12 +223,12 @@ function TrainerCatalogPage() {
                         {item.status}
                       </span>
                     </div>
-                    <h3 className="mt-2.5 text-sm font-bold text-[#14181F]">
+                    <h3 className="mt-2 text-base font-semibold text-ink">
                       {item.label}
                     </h3>
-                    <div className="mt-1 text-[11px] text-[#525866]">
+                    <div className="mt-1 text-xs text-secondary-text">
                       {item.zone} •{" "}
-                      <span className="font-mono tabular-nums">
+                      <span className="tabular-nums">
                         {item.units_operational}/{item.units_total} units
                       </span>
                     </div>
@@ -243,16 +239,15 @@ function TrainerCatalogPage() {
           </StaggerList>
         </section>
 
-        {/* Filterable Verified Exercise Catalogue */}
-        <section className="rounded-2xl border border-[#E2E0D8] bg-white p-6">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E0D8] pb-4">
+        {/* Filterable Verified exercises */}
+        <section className="panel p-4 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-4">
             <div className="flex items-center gap-2">
-              <Filter className="h-4 w-4 text-[#1B4332]" />
-              <h2 className="text-base font-bold text-[#14181F]">
-                Verified Exercise Catalogue
+              <h2 className="text-base font-bold text-ink">
+                Verified exercises
               </h2>
             </div>
-            <span className="font-mono text-xs tabular-nums text-[#525866]">
+            <span className="text-sm tabular-nums text-secondary-text">
               {catalogue.isPending ? (
                 <span role="status">Loading exercises…</span>
               ) : catalogue.isError ? (
@@ -269,48 +264,45 @@ function TrainerCatalogPage() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="mt-3 rounded-lg border border-[#E2E0D8] px-3 py-2 text-xs"
+            className="field mt-4 sm:max-w-sm"
             aria-label="Search exercises"
             placeholder="Search exercises"
           />
           <div className="mt-4 space-y-3">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="mr-1 text-xs font-semibold text-[#525866]">
-                Equipment:
+              <span className="mr-1 w-full text-[13px] font-semibold text-secondary-text sm:w-auto">
+                Equipment
               </span>
-              <motion.button
+              <button
                 type="button"
-                whileTap={{ scale: 0.96 }}
                 onClick={() => setSelectedEquipment("all")}
-                className={`rounded-full border px-3 py-1 text-xs font-semibold ${
+                className={`filter-option ${
                   selectedEquipment === "all"
-                    ? "border-[#14181F] bg-[#14181F] text-white"
-                    : "border-[#E2E0D8] bg-[#F7F6F2] text-[#525866]"
+                    ? "border-brand bg-brand text-white"
+                    : "border-hairline bg-surface text-secondary-text hover:border-brand-hover hover:text-ink"
                 }`}
               >
-                All Stations
-              </motion.button>
+                All stations
+              </button>
               {EQUIPMENT_TYPES.map((eq) => (
-                <motion.button
+                <button
                   key={eq}
                   type="button"
-                  whileHover={{ y: -1 }}
-                  whileTap={{ scale: 0.96 }}
                   onClick={() => setSelectedEquipment(eq)}
-                  className={`rounded-full border px-3 py-1 text-xs font-semibold ${
+                  className={`filter-option ${
                     selectedEquipment === eq
-                      ? "border-[#1B4332] bg-[#1B4332] text-white"
-                      : "border-[#E2E0D8] bg-[#F7F6F2] text-[#525866] hover:text-[#14181F]"
+                      ? "border-brand bg-brand text-white"
+                      : "border-hairline bg-surface text-secondary-text hover:border-brand-hover hover:text-ink"
                   }`}
                 >
                   {EQUIPMENT_LABELS[eq]}
-                </motion.button>
+                </button>
               ))}
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-semibold text-[#525866]">
-                Min Experience:
+              <span className="text-[13px] font-semibold text-secondary-text">
+                Minimum experience
               </span>
               <select
                 aria-label="Filter by minimum experience level"
@@ -318,9 +310,9 @@ function TrainerCatalogPage() {
                 onChange={(e) =>
                   setSelectedLevel(e.target.value as ExperienceLevel | "all")
                 }
-                className="rounded-lg border border-[#E2E0D8] bg-[#F7F6F2] px-2.5 py-1 text-xs font-semibold text-[#14181F] outline-none"
+                className="min-h-9 rounded border border-hairline bg-canvas px-2.5 py-1 text-[13px] font-medium text-ink"
               >
-                <option value="all">All Levels</option>
+                <option value="all">All levels</option>
                 {EXPERIENCE_LEVELS.map((lvl) => (
                   <option key={lvl} value={lvl}>
                     {lvl}
@@ -328,34 +320,33 @@ function TrainerCatalogPage() {
                 ))}
               </select>
 
-              <span className="ml-2 text-xs font-semibold text-[#525866]">
-                Exclude Contraindications:
+              <span className="w-full text-[13px] font-semibold text-secondary-text xl:ml-2 xl:w-auto">
+                Exclude contraindications
               </span>
               {RESTRICTIONS.map((r) => {
                 const active = excludedRestrictions.includes(r);
                 return (
-                  <motion.button
+                  <button
                     key={r}
                     type="button"
-                    whileTap={{ scale: 0.96 }}
                     onClick={() => toggleRestrictionFilter(r)}
-                    className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold ${
+                    className={`filter-option ${
                       active
-                        ? "border-[#B91C1C] bg-[#FEE2E2] text-[#B91C1C]"
-                        : "border-[#E2E0D8] bg-white text-[#525866]"
+                        ? "border-status-alert bg-alert-soft text-status-alert"
+                        : "border-hairline bg-surface text-secondary-text hover:border-brand-hover hover:text-ink"
                     }`}
                   >
                     {RESTRICTION_LABELS[r]}
-                  </motion.button>
+                  </button>
                 );
               })}
             </div>
           </div>
 
           <div className="mt-5 overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <table className="exercise-table w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-[#E2E0D8] text-[11px] uppercase tracking-wider text-[#525866]">
+                <tr className="border-b border-hairline text-[13px] text-secondary-text">
                   <th className="py-2.5 pr-4 font-semibold">Exercise</th>
                   <th className="py-2.5 pr-4 font-semibold">Equipment</th>
                   <th className="py-2.5 pr-4 font-semibold">Level</th>
@@ -365,22 +356,21 @@ function TrainerCatalogPage() {
                   <th className="py-2.5 font-semibold">Prescription</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2E0D8]">
+              <tbody className="divide-y divide-hairline">
                 {filteredExercises.map((ex) => (
-                  <tr key={ex.id} className="hover:bg-[#F7F6F2]/60">
+                  <tr key={ex.id} className="hover:bg-canvas/60">
                     <td className="py-3 pr-4">
-                      <div className="font-bold text-[#14181F]">{ex.name}</div>
-                      <div className="text-[11px] text-[#525866]">
+                      <div className="font-bold text-ink">{ex.name}</div>
+                      <div className="text-xs text-secondary-text">
                         {ex.movement_pattern} • {ex.primary_muscle}
                       </div>
                     </td>
                     <td className="py-3 pr-4">
-                      <span className="inline-flex items-center gap-1 rounded-md border border-[#E2E0D8] bg-[#F7F6F2] px-2 py-0.5 font-mono text-[11px] text-[#14181F]">
-                        <Dumbbell className="h-3 w-3 text-[#1B4332]" />
-                        {ex.equipment.join(" + ")}
+                      <span className="text-[13px] text-ink">
+                        {ex.equipment.map((key) => EQUIPMENT_LABELS[key] ?? key).join(" + ")}
                       </span>
                     </td>
-                    <td className="py-3 pr-4 font-mono text-[11px] text-[#525866]">
+                    <td className="py-3 pr-4 text-[13px] text-secondary-text">
                       {ex.min_experience}
                     </td>
                     <td className="py-3 pr-4">
@@ -389,19 +379,19 @@ function TrainerCatalogPage() {
                           {ex.contraindicated_restrictions.map((r) => (
                             <span
                               key={r}
-                              className="rounded bg-[#FEE2E2] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#B91C1C]"
+                              className="rounded bg-alert-soft px-1.5 py-0.5 text-xs font-semibold text-status-alert"
                             >
-                              {r}
+                              {RESTRICTION_LABELS[r] ?? r}
                             </span>
                           ))}
                         </div>
                       ) : (
-                        <span className="font-mono text-[10px] text-[#15803D]">
+                        <span className="text-[13px] text-secondary-text">
                           No listed exclusions
                         </span>
                       )}
                     </td>
-                    <td className="py-3 font-mono tabular-nums text-[#14181F]">
+                    <td className="py-3 tabular-nums text-ink">
                       {ex.default_sets}×{ex.default_reps} @ RPE {ex.default_rpe}
                     </td>
                   </tr>

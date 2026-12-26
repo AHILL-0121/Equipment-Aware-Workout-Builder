@@ -3,12 +3,6 @@ import { workspacePage } from "@/components/layout/AppShell";
 import Link from "next/link";
 import {
   ArrowUpRight,
-  Users,
-  UserCheck,
-  UserRoundMinus,
-  Dumbbell,
-  ShieldCheck,
-  History,
   CircleCheck,
   AlertTriangle,
 } from "lucide-react";
@@ -22,10 +16,10 @@ function Overview() {
   } = useCoachPlan();
   const available = gear.filter((item) => item.status === "Available").length;
   const stats = [
-    ["Trainers", counts?.trainers, ShieldCheck, "role=trainer"],
-    ["Trainees", counts?.trainees, Users, "role=trainee"],
-    ["Active accounts", counts?.active, UserCheck, "status=active"],
-    ["Inactive accounts", counts?.inactive, UserRoundMinus, "status=inactive"],
+    ["Trainers", counts?.trainers, "role=trainer"],
+    ["Trainees", counts?.trainees, "role=trainee"],
+    ["Active accounts", counts?.active, "status=active"],
+    ["Inactive accounts", counts?.inactive, "status=inactive"],
   ] as const;
   const ratio = gear.length ? available / gear.length : 0;
   return (
@@ -39,35 +33,24 @@ function Overview() {
           </p>
         </div>
         <Link href="/admin/users" className="btn">
-          <Users size={16} />
           Manage people
           <ArrowUpRight size={15} />
         </Link>
       </div>
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        {stats.map(([title, value, Icon, query]) => (
+      <div className="grid grid-cols-2 gap-px border-y border-hairline bg-hairline md:grid-cols-4">
+        {stats.map(([title, value, query]) => (
           <Link
             key={title}
             href={"/admin/users?" + query}
-            className="panel group flex flex-col justify-between gap-5 p-4 transition-colors hover:border-[#2D6A4F] sm:p-5"
+            className="group flex items-start justify-between gap-1 bg-canvas py-4 pr-3 pl-4 transition-colors hover:bg-surface-muted focus-visible:z-10"
           >
-            <div className="flex items-center justify-between">
-              <div className="grid size-10 place-items-center rounded-xl bg-[#E8F1EC] text-brand">
-                <Icon size={20} />
-              </div>
-              <ArrowUpRight
-                className="text-[#9aa19b] group-hover:text-brand"
-                size={17}
-              />
-            </div>
             <div>
-              <p className="text-[32px] font-bold leading-none tabular-nums">
+              <p className="text-sm font-medium text-secondary-text">{title}</p>
+              <p className="mt-1 font-display text-[32px] leading-tight font-semibold tabular-nums">
                 {value ?? "—"}
               </p>
-              <p className="mt-2 text-[13px] font-semibold text-secondary-text">
-                {title}
-              </p>
             </div>
+            <ArrowUpRight className="mt-0.5 text-brand-hover" size={16} />
           </Link>
         ))}
       </div>
@@ -75,15 +58,14 @@ function Overview() {
         <section className="panel overflow-hidden">
           <div className="flex items-center justify-between gap-4 bg-brand p-5 text-white sm:p-6">
             <div>
-              <Dumbbell size={25} className="mb-5 text-[#ade3c2]" />
               <h2 className="text-xl font-bold">Equipment availability</h2>
-              <p className="mt-1.5 text-sm text-[#d2eade]">
+              <p className="mt-1.5 text-sm text-surface-muted">
                 {gear.length
                   ? available + " of " + gear.length + " stations available"
                   : "No stations registered"}
               </p>
             </div>
-            <div className="relative grid size-24 shrink-0 place-items-center">
+            <div className="relative grid size-20 shrink-0 place-items-center">
               <svg
                 viewBox="0 0 100 100"
                 className="absolute -rotate-90"
@@ -103,7 +85,7 @@ function Overview() {
                   r="44"
                   pathLength="100"
                   fill="none"
-                  stroke="#a8e3bb"
+                  stroke="var(--ochre)"
                   strokeLinecap="round"
                   strokeWidth="8"
                   strokeDasharray={ratio * 100 + " 100"}
@@ -118,7 +100,7 @@ function Overview() {
             {gear.map((item) => (
               <div
                 key={item.id}
-                className="flex items-center justify-between gap-2 py-3 text-[13px]"
+                className="flex items-center justify-between gap-2 py-3 text-sm"
               >
                 <span className="font-semibold">{item.label}</span>
                 {item.status === "Available" ? (
@@ -135,16 +117,15 @@ function Overview() {
               </div>
             ))}
             <Link
-              className="flex items-center gap-1 py-4 text-sm font-bold text-brand"
+              className="flex items-center gap-1 py-4 text-sm font-bold text-brand underline-offset-4 hover:underline"
               href="/admin/equipment"
             >
               Manage equipment <ArrowUpRight size={15} />
             </Link>
           </div>
         </section>
-        <section className="panel p-5 sm:p-6">
-          <h2 className="flex items-center gap-2 text-lg font-bold">
-            <History size={19} />
+        <section className="border-t border-hairline py-5 xl:px-3">
+          <h2 className="font-semibold">
             Recent admin activity
           </h2>
           {!auditLogs.length && (
@@ -155,9 +136,8 @@ function Overview() {
           <ol className="mt-3 divide-y divide-hairline">
             {auditLogs.map((row) => (
               <li key={row.id} className="flex items-start gap-3 py-3.5">
-                <span className="mt-1.5 size-2 shrink-0 rounded-full bg-[#2d6a4f]" />
                 <div>
-                  <p className="text-[13px] font-semibold">
+                  <p className="text-sm font-semibold">
                     {row.summary.replaceAll("_", " ")}
                   </p>
                   <p className="mt-1 text-xs text-secondary-text">
