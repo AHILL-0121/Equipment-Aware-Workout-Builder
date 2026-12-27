@@ -1,5 +1,5 @@
-import { RoleLoginView } from "@/components/auth/RoleLoginView";
+import { redirect } from "next/navigation";
 
-export default function AdminLoginPage() {
-  return <RoleLoginView role="admin" />;
+export default function LegacyLoginPage() {
+  redirect("/login");
 }

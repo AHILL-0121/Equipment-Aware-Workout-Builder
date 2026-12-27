@@ -3,7 +3,7 @@ from unittest.mock import Mock
 
 import jwt
 import pytest
-from conftest import PASSWORD, login
+from conftest import PASSWORD, TEMPORARY, finish_onboarding, login
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 from sqlalchemy import func, select
@@ -111,7 +111,7 @@ def test_catalogue_contract_and_trainee_creation(client):
         "gender": "female",
         "username": "adult2",
         "email": "adult2@example.com",
-        "passcode": PASSWORD,
+        "passcode": TEMPORARY,
         "experience_level": "beginner",
         "goals": "strength",
         "available_equipment": ["bench"],
@@ -161,7 +161,7 @@ def test_catalogue_contract_and_trainee_creation(client):
     login(c, "admin")
     assert c.delete("/api/exercises/TEST-1").status_code == 200
     assert c.get("/api/exercises?q=fixture").json() == []
-    login(c, "adult2")
+    finish_onboarding(c, "adult2")
     assert len(c.get("/api/trainee/dashboard").json()["trainees"]) == 1
     assert "TRN-101" not in c.get("/api/trainee/dashboard").text
 

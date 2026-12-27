@@ -29,6 +29,9 @@ class User(Base):
     __tablename__ = "users"
     id = pk()
     code = string(unique=True)
+    # The database assigns the immutable login ID independently of profile codes.
+    user_code = string(server_default=sa.FetchedValue())
+    must_change_password = sa.Column(sa.Boolean, nullable=False, server_default=sa.false())
     name = string()
     username = string()
     email = sa.Column(sa.Text, unique=True)
@@ -46,6 +49,7 @@ class User(Base):
         sa.CheckConstraint(
             "deleted_at IS NULL OR NOT is_active", name="deleted_inactive"
         ),
+        sa.UniqueConstraint("user_code", name="uq_users_user_code"),
         sa.Index("uq_users_username_lower", sa.func.lower(username), unique=True),
         sa.Index(
             "ix_roster_name_code",

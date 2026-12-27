@@ -100,8 +100,9 @@ class Login(Input):
 
 
 class Change(Input):
-    current_password: str = Field(max_length=256)
-    new_password: Password
+    current_password: str = Field(min_length=1, max_length=256, repr=False)
+    new_password: Password = Field(repr=False)
+    confirm_password: str | None = Field(None, max_length=256, repr=False)
 
 
 class Account(Input):
@@ -132,7 +133,7 @@ class Assignment(Input):
 
 class AccountPatch(ProfilePatch):
     username: Username | None = None
-    new_password: Password | None = None
+    new_password: Password | None = Field(None, repr=False)
     name: Label | None = None
     email: EmailStr | None = None
     is_active: StrictBool | None = None

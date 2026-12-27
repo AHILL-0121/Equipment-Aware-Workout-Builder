@@ -42,13 +42,18 @@ sequenceDiagram
     participant A as FastAPI (/api/auth/*)
     participant D as PostgreSQL (coachplan)
 
-    U->>A: POST /api/auth/login (username, password, role?) + X-CoachPlan: 1
-    A->>D: SELECT user WHERE lower(username) = ? FOR UPDATE
+    U->>A: POST /api/auth/login (username or ID, password) + X-CoachPlan: 1
+    A->>D: Match normalized username OR uppercase user_code, lock row
     A->>A: Verify Argon2id hash (dummy hash if missing user)
     A->>D: INSERT refresh_sessions (id=sid, token_hash=SHA-256)
     A-->>U: 200 OK + Set-Cookie: access (30m, /api), refresh (7d, /api/auth)
 
-    U->>A: GET /api/trainer/dashboard (access cookie)
+    alt must_change_password
+        U->>A: POST /api/auth/change-password with current, new and confirmation
+        A->>D: Verify current, store new hash, clear flag and revoke sessions
+        A-->>U: Fresh cookies and identity
+    end
+    U->>A: GET /api/trainer/dashboard (trainer example)
     alt Access cookie expired (401)
         U->>A: POST /api/auth/refresh (refresh cookie) + X-CoachPlan: 1
         A->>D: Lock user + unrevoked unexpired refresh_sessions row
@@ -62,8 +67,12 @@ sequenceDiagram
     A-->>U: 200 OK + Clear access & refresh cookies
 ```
 
+The [sign-in flowchart](PHASE4_AUTH.md) shows the complete routing decision. A rejected login returns a generic error. The role comes from PostgreSQL. A prefix or client route never grants permission.
+
+`SessionUser` validates the cookie and its live session row. Identity and password rotation can use this restricted identity. The shared `Actor` dependency additionally rejects a pending password change before any business handler. Role-specific dependencies build on `Actor`. The frontend suppresses dashboard queries while restricted. Refresh re-reads the current account, so it cannot remove the restriction.
+
 ### Key Security Controls
-- **Passwords:** Hashed with `argon2-cffi` (`PasswordHasher`). Username matching is case-insensitive (`lower(username)`) while passwords preserve exact characters and whitespace.
+- **Passwords:** Hashed with `argon2-cffi` (`PasswordHasher`). Both username and sign-in ID matching are case-insensitive while passwords preserve exact characters and whitespace.
 - **Session Restoration:** `POST /api/auth/session` checks the `access` cookie first and only rotates the `refresh` cookie if `access` is missing/expired; returns `null` when signed out.
 - **Immediate Revocation:** Password changes, admin password resets, account deactivation, and deletion call `revoke_all(db, user.id)` to invalidate every active refresh session immediately.
 - **JWT Claims:** HS256 signed with `JWT_SECRET_KEY` (minimum 32 chars), `iss: "coachplan"`, required claims `["exp", "sub", "sid", "kind"]`. `HttpOnly` + `SameSite=Lax` always; `Secure` when `APP_ENV=production`.
@@ -158,11 +167,11 @@ PostgreSQL partial unique indexes guarantee at most **one** open `DRAFT` and **o
 ## 6. Frontend Architecture (`frontend/src/`)
 
 - **Providers:** `CoachPlanProvider.tsx` wraps the app in TanStack Query (`QueryClientProvider`) and exposes session, role-scoped dashboard state, dirty draft tracking, and mutation helpers.
-- **Route Isolation:** `AppShell.tsx` keeps the dark charcoal sidebar mounted across in-portal navigation, verifies the authenticated role matches the portal route prefix (`/admin`, `/trainer`, `/trainee`), and redirects mismatched users cleanly.
+- **Route Isolation:** `AppShell.tsx` keeps the forest-green sidebar mounted across in-portal navigation, verifies the authenticated role matches the portal route prefix (`/admin`, `/trainer`, `/trainee`), and redirects mismatched users cleanly.
 - **Shared Logic:**
   - `src/lib/schemas.ts` — canonical Zod enums matching backend Pydantic models verbatim.
   - `src/lib/apiClient.ts` — cookie-authenticated `fetch` wrapper with `X-CoachPlan: 1`, 25s timeout, and single-flight refresh retry on `401`.
   - `src/lib/eligibility.ts` — shared equipment normalization, compatible exercise filtering, and draft source badge formatting.
   - `src/lib/media.ts` — `getProfileImage(role, gender)` mapping role & gender to shared images in `public/images/`.
   - `src/lib/adminQueries.ts` — shared TanStack Query options (`rosterOptions`, `exerciseOptions` with `staleTime: 60s`).
-- **UI & Motion:** Grounded athletic utility theme (`#F7F6F2` warm canvas, `#FFFFFF` cards with `#E2E0D8` hairline borders, `#14181F` charcoal ink, `#1B4332` deep emerald primary accent, tabular numerals), `GymLoader` SVG animation for sign-in/session setup/generation, and lazy-loaded Recharts (`DeferredCharts.tsx`).
+- The Digital Training Notebook uses forest green `#183D2D`, warm paper `#F6F4ED`, sage `#E9EBDD`, Bricolage Grotesque and DM Sans. The two authentication screens share the existing planning desk SVG.

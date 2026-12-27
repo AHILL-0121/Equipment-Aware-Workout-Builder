@@ -16,6 +16,7 @@ def info(user):
     initials = "".join(word[0] for word in user.name.split()[:2]).upper()
     return {
         "id": user.code,
+        "user_code": user.user_code,
         "name": user.name,
         "username": user.username,
         "email": user.email,
@@ -73,6 +74,7 @@ def create(db, actor, body):
         gender=body.gender,
         role=body.role,
         is_active=True,
+        must_change_password=True,
         password_hash=hasher.hash(body.password),
     )
     db.add(user)
@@ -142,6 +144,7 @@ def change(db, actor, user, body, *, delete=False):
         user.email = body.email.lower() if body.email else None
     if body.new_password:
         user.password_hash = hasher.hash(body.new_password)
+        user.must_change_password = True
         revoke_all(db, user.id)
         audit(
             db,

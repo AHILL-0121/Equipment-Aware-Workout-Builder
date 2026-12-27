@@ -69,13 +69,18 @@ SEED_ADMIN_PASSWORD=<your-private-dev-password>
 
 > **Supabase tip:** In Supabase, open **Connect** and copy the **Session Pooler** URI (port `5432`) if your machine uses IPv4. URL-encode special characters in the password (e.g., `@` → `%40`).
 
-### 3.4 Run Migrations & Initial Development Seed
+### 3.4 Prepare an isolated development database
+
+Before running any command, verify that `DATABASE_URL` points to an empty local database. Use the [migration procedure](DATABASE.md#4-alembic-migration-workflow) for an existing installation. The Phase 4 application expects `f31ac48e2b07`. Never run this seed against an active installation.
+
 ```powershell
 alembic upgrade head
 alembic current
 python -m app.db.seed
 ```
 `seed.py` creates the initial admin account (only if none exists), 8 canonical equipment types, and 20 verified exercises inside the `coachplan` schema.
+
+For automated tests, keep `TEST_DATABASE_URL` on a separate disposable `coachplan_test` at `127.0.0.1` or `localhost`. Do not share it with a manual review database. Run `alembic upgrade head` on that test database before pytest. The test fixtures truncate application tables.
 
 ### 3.5 Start the FastAPI Server
 ```powershell
@@ -110,7 +115,7 @@ Start the Next.js development server:
 npm run dev
 ```
 
-Open `http://localhost:3000/login` in your browser. Sign in using `/login/admin`, `/login/trainer`, or `/login/trainee`.
+Open `http://localhost:3000/login` in your browser. Enter your username or generated user ID and password. Only an admin creates accounts. A temporary password leads to `/change-password` before dashboard access.
 
 > **Hostname consistency:** Keep both browser and backend on `http://localhost` (do not mix `localhost` and `127.0.0.1`), otherwise `SameSite=Lax` auth cookies and CORS `Origin` checks will not match.
 

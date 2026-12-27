@@ -37,6 +37,8 @@ import type {
 
 interface User {
   userId: string;
+  user_code: string;
+  must_change_password: boolean;
   userName: string;
   role: UserRole;
   username: string;
@@ -101,10 +103,15 @@ function useWorkspace() {
     queryFn: () => api<User | null>("/auth/session", "POST", undefined, false),
   });
   const currentUser = session.data ?? null;
+  const destination = !currentUser
+    ? "/login"
+    : currentUser.must_change_password
+      ? "/change-password"
+      : "/" + currentUser.role;
   const scope = [currentUser?.role, currentUser?.userId];
   const dashboard = useQuery({
     queryKey: ["dashboard", ...scope],
-    enabled: !!currentUser,
+    enabled: !!currentUser && !currentUser.must_change_password,
     queryFn: async ({ signal }) => {
       const path =
         "/" +
@@ -154,18 +161,31 @@ function useWorkspace() {
     [client, failure],
   );
   async function loginAs(values: LoginFormValues) {
-    const path =
-      values.role === "admin" ? "/auth/login?include_overview=true" : "/auth/login";
+    const path = "/auth/login?include_overview=true";
     const { overview, ...user } = await api<User & { overview?: Partial<Dashboard> }>(
       path, "POST", values, false,
     );
     reset();
-    if (user.role === "admin" && overview)
+    if (!user.must_change_password && user.role === "admin" && overview)
       client.setQueryData(["dashboard", user.role, user.userId], {
         ...empty,
         ...overview,
       });
     client.setQueryData(["session"], user);
+  }
+  async function finishPasswordChange(fields: FormData) {
+    try {
+      const user = await api<User>(
+        "/auth/change-password",
+        "POST",
+        Object.fromEntries(fields),
+      );
+      reset();
+      client.setQueryData(["session"], user);
+    } catch (error) {
+      failure(error);
+      throw error;
+    }
   }
   async function logout() {
     try {
@@ -186,17 +206,17 @@ function useWorkspace() {
       ...(scope ? [client.invalidateQueries({ queryKey: [scope] })] : []),
     ]);
   }
-  async function run(
-    action: () => Promise<unknown>,
-    success = "Changes saved",
+  async function run<T>(
+    action: () => Promise<T>,
+    success: string | ((result: T) => string) = "Changes saved",
     scope?: string,
   ) {
     if (!currentUser) return { ok: false, error: "Please sign in" };
     try {
-      await action();
+      const result = await action();
       await refresh(scope);
       setNoticeError(false);
-      notice(success);
+      notice(typeof success === "function" ? success(result) : success);
       return { ok: true, error: undefined };
     } catch (e) {
       const result = failure(e);
@@ -222,6 +242,13 @@ function useWorkspace() {
             ? "versions"
             : undefined,
     );
+  const createAccount = (body: Record<string, unknown>) =>
+    run(
+      () => api<{ user_code: string }>("/admin/users", "POST", body),
+      (account) => "Account created · User ID " + account.user_code,
+      "roster",
+    );
+
   const drafts = useMemo(() => {
     if (!Object.keys(dirty).length) return data.draftPlans;
     const edited = { ...data.draftPlans };
@@ -349,6 +376,8 @@ function useWorkspace() {
     draftPlans: drafts,
     currentUser,
     role: currentUser?.role,
+    destination,
+    finishPasswordChange,
     authReady,
     isAuthenticated: !!currentUser,
     trainer: data.trainers[0],
@@ -367,31 +396,21 @@ function useWorkspace() {
     updateDraftDays,
     updateExerciseField,
     createTrainerAccount: ({ passcode, ...v }: AdminCreateTrainerValues) =>
-      mutate(
-        "/admin/users",
-        "POST",
-        {
-          ...v,
-          password: passcode,
-          email: v.email || null,
-          facility: v.facility || undefined,
-          role: "trainer",
-        },
-        "Trainer created. Username · " + v.username,
-      ),
+      createAccount({
+        ...v,
+        password: passcode,
+        email: v.email || null,
+        facility: v.facility || undefined,
+        role: "trainer",
+      }),
     createTraineeAccount: ({ passcode, ...v }: AdminCreateTraineeValues) =>
-      mutate(
-        "/admin/users",
-        "POST",
-        {
-          ...v,
-          password: passcode,
-          email: v.email || null,
-          assigned_trainer_id: v.assigned_trainer_id || null,
-          role: "trainee",
-        },
-        "Trainee created. Username · " + v.username,
-      ),
+      createAccount({
+        ...v,
+        password: passcode,
+        email: v.email || null,
+        assigned_trainer_id: v.assigned_trainer_id || null,
+        role: "trainee",
+      }),
     deleteTrainerAccount: (id: string, to?: string) =>
       mutate(
         "/admin/users/" +

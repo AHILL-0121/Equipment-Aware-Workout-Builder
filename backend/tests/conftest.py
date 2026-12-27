@@ -32,6 +32,7 @@ from app.main import app
 from app.models import Base
 
 PASSWORD = secrets.token_urlsafe(16)
+TEMPORARY = secrets.token_urlsafe(16)
 
 
 @pytest.fixture
@@ -54,7 +55,7 @@ def seeded(monkeypatch):
 def client(seeded):
     c = seeded
     login(c, "admin")
-    common = {"gender": "female", "passcode": PASSWORD}
+    common = {"gender": "female", "passcode": TEMPORARY}
     trainer = dict(
         common,
         role="trainer",
@@ -81,7 +82,23 @@ def client(seeded):
     for body in (trainer, trainee):
         assert c.post("/api/admin/users", json=body).status_code == 201
     assert c.post("/api/auth/logout").status_code == 200
+    for body in (trainer, trainee):
+        finish_onboarding(c, body["username"])
+        assert c.post("/api/auth/logout").status_code == 200
     return c
+
+
+def finish_onboarding(c, username):
+    response = c.post(
+        "/api/auth/login", json={"username": username, "password": TEMPORARY}
+    )
+    assert response.status_code == 200 and response.json()["must_change_password"]
+    changed = c.post(
+        "/api/auth/change-password",
+        json=dict(current_password=TEMPORARY, new_password=PASSWORD, confirm_password=PASSWORD),
+    )
+    assert changed.status_code == 200 and not changed.json()["must_change_password"]
+    return changed.json()
 
 
 def login(c, username="coach"):

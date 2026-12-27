@@ -6,14 +6,13 @@ Guide to the currently implemented features across the three role-isolated Coach
 
 ## 1. Signing In (`/login`)
 
-Open `http://localhost:3000/login` to choose your portal:
-- **Gym Admin:** `/login/admin`
-- **Trainer:** `/login/trainer`
-- **Trainee:** `/login/trainee`
+Open [CoachPlan](http://localhost:3000/login). Enter your **User ID or Username** and password, then select **Sign in**. The server opens your assigned workspace automatically. The three previous role links take you to the same form.
 
-Enter your **username** (case-insensitive) and **password** (case- and whitespace-sensitive). The backend validates both credentials and the selected portal; signing in through the wrong portal or with an inactive account displays specific guidance only after verifying the password.
+You can use a username or an ID such as `ADM101`, `TRAINER101` or `TRAINEE101`. Letter case is ignored for identifiers. Passwords preserve spaces and case. Your sign-in ID appears beneath your name in navigation. The profile ID beside a workout is a separate reference.
 
-Use the sidebar **Log out** button to revoke your session and return to `/login`.
+If an admin gave you a temporary password, enter it again under **Temporary or current password**. Choose a different password of 10–256 characters, confirm it, and select **Change password and continue**. You can log out instead. A refresh or a direct dashboard link will still require the change. Admins use at least 12 characters for a new password.
+
+If sign-in fails, check your ID and ask the gym admin to check activation or issue a temporary password. Never send a password in chat. Use **Log out** in the header to revoke the session.
 
 ---
 
@@ -30,9 +29,9 @@ Use the sidebar **Log out** button to revoke your session and return to `/login`
    - Editing or withdrawing verification (`is_verified=false`) automatically pauses affected `ACTIVE` plans.
 4. **People & Assignments (`/admin/users`):**
    - Search by ID, name, username, or email; filter by role (`trainer`/`trainee`) or status (`active`/`inactive`); navigate paginated results.
-   - **Create Account:** Provision new Trainer or Trainee accounts with ID, name, gender (matched automatically to shared profile imagery), unique username, optional email, and private password (10–256 chars). Trainees require strict enum intake fields.
+   - **Create Account:** Provision new Trainer or Trainee accounts with a profile ID, name, gender (matched automatically to shared profile imagery), unique username, optional email, and a unique temporary password (10–256 characters). Complete the trainee intake and select the coach. Copy the generated User ID from the confirmation or People. Give the user their temporary password privately.
    - **Assign / Reassign Trainer:** Change a trainee's coach using the inline coach selector.
-   - **Edit / Reset Password:** Update metadata or leave password blank to keep it unchanged. Resetting a password revokes prior sessions.
+   - **Edit / Reset Password:** Update metadata or leave password blank to keep it unchanged. Setting a temporary password revokes prior sessions and requires a password change on the next sign-in.
    - **Activate / Deactivate:** Temporarily disable or restore access. Deactivating a trainer with assigned trainees requires choosing a replacement trainer first.
    - **Delete (Archive):** Soft-archives the account, keeps its ID and username reserved, revokes active sessions, and preserves historical workout logs.
 

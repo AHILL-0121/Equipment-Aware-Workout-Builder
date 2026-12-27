@@ -31,8 +31,8 @@ CoachPlan enforces safety and operational checks across every layer:
 
 ## 4. Existing Application Features
 
-- **Digital Training Notebook UI:** Custom notebook landing page (`/login`) with local SVG artwork (`frontend/public/notebook/`), consistent palette/typography, and responsive layouts across desktop and mobile viewports.
-- **Cookie-Based Authentication & RBAC:** Dedicated role sign-in portals (`/login/admin`, `/login/trainer`, `/login/trainee`), Argon2id password hashing, HS256 JWT `HttpOnly` cookies, rotating SHA-256 hashed refresh sessions, `X-CoachPlan: 1` header + exact `Origin` CSRF validation, and password change/reset with immediate session revocation.
+- **Digital Training Notebook UI:** Unified notebook sign-in page (`/login`) with local SVG artwork (`frontend/public/notebook/`), consistent palette/typography, and responsive layouts across desktop and mobile viewports.
+- **Cookie-Based Authentication & RBAC:** One sign-in form for every role, Argon2id password hashing, HS256 JWT `HttpOnly` cookies, rotating SHA-256 hashed refresh sessions, `X-CoachPlan: 1` header + exact `Origin` CSRF validation, and password change/reset with immediate session revocation.
 - **Production Startup Guards:** `APP_ENV=production` rejects empty/weak JWT keys, development seed credentials, non-HTTPS `FRONTEND_URL`/`ML_SERVICE_URL`, `mock` ML mode, missing PostgreSQL TLS (`sslmode`), and active accounts still marked `development_only`.
 - **Full Audit & Version History:** Immutable workout plan version snapshots, trainer review decisions, and server-side audit logs.
 - **Account & Modal Stability:** Searchable, paged admin roster with retained modal state across debounced search queries so in-progress edits are not reset while typing.
@@ -90,7 +90,7 @@ Equipment-Aware-Workout-Builder/
 │       ├── components/         # Shared UI, forms, charts, modals, motion primitives, AppShell
 │       └── lib/                # API client, Zod schemas, TanStack Query options, progress types
 ├── backend/                    # FastAPI REST API (42 paths / 51 operations)
-│   ├── alembic/versions/       # Linear migrations (c78cc4eaeb32 -> b8c3d592a1e4 -> da6f521906ab)
+│   ├── alembic/versions/       # Linear migrations (c78cc4eaeb32 -> b8c3d592a1e4 -> da6f521906ab -> f31ac48e2b07)
 │   ├── app/
 │   │   ├── api/routes/         # auth, accounts, catalogue, workouts, trainee, dashboard
 │   │   ├── core/               # config, security (Argon2id/JWT), RBAC dependencies
@@ -117,6 +117,20 @@ Equipment-Aware-Workout-Builder/
 ```
 
 ---
+
+## Signing in
+
+Open [CoachPlan](http://localhost:3000/login). Enter your **User ID or Username** and password. The server reads your role from your account. An existing session takes you straight to your workspace or the required password change. Old role-specific bookmarks redirect to the same form.
+
+| Role | Example sign-in ID | Workspace |
+| --- | --- | --- |
+| Admin | `ADM101` | `/admin` |
+| Trainer | `TRAINER101` | `/trainer` |
+| Trainee | `TRAINEE101` | `/trainee` |
+
+Each role has a separate counter starting at 101. Existing profile codes such as `COACH-01` and `TRN-101` still identify workout and assignment records. The new login ID appears in People, in the creation confirmation and under your name in navigation.
+
+Admins create accounts and supply an individual temporary password. On first sign-in, or after an admin reset, choose a different password and confirm it at `/change-password`. The server blocks workspace requests until that succeeds. Existing accounts retain their passwords. See the [walkthrough and flowchart](docs/PHASE4_AUTH.md) and [user guide](docs/USER_GUIDE.md).
 
 ## 8. Admin Portal Functionalities
 
@@ -176,7 +190,7 @@ The recommendation engine in `aiml_service/` is a deterministic Python FastAPI s
 
 - Uses Supabase PostgreSQL with SQLAlchemy 2.0 and `psycopg 3` (`prepare_threshold=None`, `pool_size=5`, `max_overflow=3`, `pool_pre_ping=True`).
 - All application tables live in a dedicated **`coachplan`** schema (13 relational tables plus `coachplan.alembic_version`), kept outside Supabase's exposed Data API schemas.
-- Linear Alembic migration chain: `c78cc4eaeb32` (initial) → `b8c3d592a1e4` (username accounts) → `da6f521906ab` (roster index).
+- Linear Alembic migration chain: `c78cc4eaeb32` (initial) → `b8c3d592a1e4` (username accounts) → `da6f521906ab` (roster index) → `f31ac48e2b07` (login IDs and first-password checks).
 - Production requires PostgreSQL TLS (`sslmode=require`, `verify-ca`, or `verify-full`).
 - **Active Database State:** The existing Mumbai Supabase PostgreSQL project holds the active development/pre-release schema (`da6f521906ab`), 20 verified exercises, and 8 equipment types; the active admin account has been verified with `development_only=False`. Never reset or reseed the active database.
 
@@ -246,7 +260,7 @@ if (!(Test-Path .env.local)) { Copy-Item .env.example .env.local }
 cd ..
 ```
 
-Populate `backend/.env` and `frontend/.env.local` privately before starting. Run `alembic upgrade head` inside `backend/` against a new empty database only (do not reset or reseed an existing active database).
+Populate `backend/.env` and `frontend/.env.local` privately before starting. For local work, target an isolated PostgreSQL database. Run `alembic upgrade head` in `backend/` and seed only a fresh development database. Phase 4 requires `f31ac48e2b07`. The [migration guide](docs/DATABASE.md#4-alembic-migration-workflow) covers an approved upgrade of existing accounts. Keep the active database unchanged during manual review.
 
 ---
 
@@ -284,6 +298,8 @@ Never commit `.env`, `.env.local`, passwords, database URLs, JWT keys, or API ke
 ---
 
 ## 20. Development Startup Instructions
+
+First check that `DATABASE_URL` targets your migrated development database. The launcher inherits environment variables and otherwise uses the project environment files. Never use live data for the manual test checklist.
 
 From the repository root (`Equipment-Aware-Workout-Builder`):
 
@@ -329,7 +345,11 @@ The launcher hashes frontend inputs and `.next` build outputs (stored in `.coach
 
 ## 22. Testing and Verification Results
 
-Verified locally on 26 December 2026 using isolated disposable PostgreSQL databases for all database-writing tests (no test writes against active Supabase):
+Phase 4 automated checks passed locally on 26 December 2026: TypeScript (`0`), ESLint (`0`), Next.js production build (`19/19` static pages including `/change-password`), `34` backend `pytest` tests (`1` Starlette warning), `23` AI/ML unit tests, Alembic `f31ac48e2b07` upgrade/collision-skip/downgrade-guard/rollback/re-upgrade/`alembic check` rehearsal, live FastAPI-to-AI/ML round-trip (`success` & `abstained`), and responsive Edge browser checks (`9/9` auth/redirect/password-change checks, `0` horizontal overflows, `0` console errors/warnings/page errors). Personal manual verification of all 18 review checklist items was completed by Kalyanakumar M. See [testing](docs/TESTING.md) for full details.
+
+### Earlier verification before unified login
+
+These results describe the previous build on 26 December 2026.
 
 | Check | Result |
 | --- | --- |
@@ -350,9 +370,10 @@ Note: No automated unit/E2E test runner script (`jest`/`vitest`/`playwright`) is
 
 ## 23. Current Deployment Status
 
-- **Database:** Active Mumbai Supabase PostgreSQL project verified (migration `da6f521906ab`, `20` verified exercises, `8` equipment types, active admin account has `development_only=False`).
+- **Database:** Active Mumbai Supabase PostgreSQL project remains at migration `da6f521906ab` (`20` verified exercises, `8` equipment types, active admin account has `development_only=False`). **Pending release requirement:** applying migration `f31ac48e2b07` to active Supabase requires separate explicit approval.
+- **AI/ML Compatibility:** Runtime exercise catalogue support (`aiml_service/app.py`, `aiml_service/schemas.py`) is already merged into `main` via PR #8 (`ab84a27`).
 - **Hosted Application Deployment:** **Not yet deployed.** Production hosting URLs and separate production environment secrets for the Next.js frontend, FastAPI backend, and AI/ML service have not yet been assigned.
-- **Release Gate:** Merging and deploying remain gated on integrating Samson A's two `aiml_service/` runtime-catalog compatibility edits cleanly onto `main`, re-running combined integration tests against the merged commit, and configuring separate production HTTPS environment variables.
+- **Release Gate:** Merging Phase 4 requires mentor review; cutover requires separate approval to migrate active Supabase to `f31ac48e2b07` and configuring separate production HTTPS environment variables.
 
 ---
 

@@ -10,6 +10,7 @@ Documents available automated tests, verification commands, actual executed resu
 | File | Coverage |
 | --- | --- |
 | `tests/conftest.py` | Safety-guarded fixture requiring `TEST_DATABASE_URL` pointing to disposable local PostgreSQL database named `coachplan_test` (`127.0.0.1`/`localhost`); truncates all 13 `coachplan.*` tables and seeds fresh data per test. |
+| `tests/test_unified_auth.py` | Username and sign-in ID, role gate, concurrent creation, retired IDs, reset, rejection cases, refresh rotation and session invalidation. |
 | `tests/test_accounts.py` | Admin-only seed invariants, unassigned trainees, account lifecycle (create, duplicate `409`, update, password reset & session revocation, deactivate/reactivate, archive), demo guard. |
 | `tests/test_api.py` | Auth/login/refresh/logout/password change, RBAC, trainer reassignment, profile validation, ML adapter contract, immutable version history, session log deduplication & feedback review, inventory outage rollback & pausing, concurrent approval race (`ThreadPoolExecutor` + `Barrier`), adherence rules, and `test_mock_respects_constraints`. |
 | `tests/test_contract.py` | JWT expiry, CSRF/Origin checks, secret redaction, manual draft immutable edits & history retention after deactivation, catalogue CRUD, 7-field ML HTTP contract (`httpx.post` mock), OpenAPI `X-CoachPlan` header exposure, disabled ML `503` mode, and browser session restore. |
@@ -53,7 +54,11 @@ npm run build
 
 ---
 
-## 3. Actual Verification Results
+## 3. Phase 4 local automation
+
+On 26 December 2026, final isolated Phase 4 checks passed: TypeScript (`0`), ESLint (`0`), Next.js production build (`19/19` static pages, including `/change-password`), `34` backend `pytest` tests (`1` Starlette `httpx` deprecation warning, `55.31s`), `23` AI/ML unit tests (`0.228s`), and live FastAPI-to-AI/ML round-trip (`success` & `abstained`). A separate disposable migration rehearsal upgraded from `da6f521906ab` to `f31ac48e2b07` across legacy rows (skipping a `trainer101` collision → `TRAINER102`, preserving `must_change_password=false`), confirmed rollback is blocked while temporary passwords remain, downgraded cleanly after clearing, re-upgraded to `f31ac48e2b07`, and passed `alembic check`. Edge browser checks against the production build passed all `9/9` auth/redirect/password-change assertions with `0` horizontal overflows (`1440×960`, `768×1024`, `390×844`) and `0` console errors, warnings, or page errors. Personal manual verification of all 18 review checklist items was completed by Kalyanakumar M. See the [walkthrough](PHASE4_AUTH.md).
+
+### Historical checks before unified login
 
 | Check | Status | Actual Result |
 | --- | --- | --- |

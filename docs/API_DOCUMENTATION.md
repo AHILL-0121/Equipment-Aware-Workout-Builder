@@ -14,7 +14,7 @@ Complete reference for the **50 REST API endpoints** exposed by FastAPI (`backen
   - Origin: matching `FRONTEND_URL` (or the backend origin in non-production for Swagger UI)
 - **Global Error Codes:**
   - `400` — Invalid business action (e.g., wrong current password)
-  - `401` — Missing/expired JWT, inactive account, or wrong login portal
+  - `401` — Missing or expired JWT, invalid credentials or unavailable account
   - `403` — Insufficient role, missing `X-CoachPlan: 1` header, or invalid `Origin`
   - `404` — Resource not found or outside trainer/trainee ownership scope
   - `409` — Conflict (duplicate ID/username/email, stale version, unconfirmed restrictions, equipment outage, constraint conflict)
@@ -28,23 +28,27 @@ Complete reference for the **50 REST API endpoints** exposed by FastAPI (`backen
 | Method | Path | Auth | Roles | Description |
 | --- | --- | --- | --- | --- |
 | `GET` | `/api/health` | None | Public | Executes `SELECT 1 FROM coachplan.users LIMIT 1`; returns `{"status": "ok"}`. |
-| `POST` | `/api/auth/login` | None | Public | Validates `username`, `password`, optional `role`; optional `?include_overview=true` returns compact admin overview for verified admins. Sets `access` and `refresh` cookies. |
+| `POST` | `/api/auth/login` | None | Public | Send `username` containing either username or sign-in ID, plus `password`. A legacy `role` may only restrict a match. `?include_overview=true` includes a summary only for an unrestricted admin. |
 | `POST` | `/api/auth/session` | Cookie | Public | Restores session identity from `access` cookie or silently rotates `refresh` cookie; returns `null` if signed out. |
 | `GET` | `/api/auth/me` | Cookie | Any | Returns authenticated user identity. |
 | `POST` | `/api/auth/refresh` | `refresh` cookie | Any | Locks user and session row, revokes old refresh token, issues rotated cookies. |
 | `POST` | `/api/auth/logout` | Cookie | Any | Revokes current refresh session in DB and clears both cookies; returns `{"ok": true}`. |
-| `POST` | `/api/auth/change-password` | Cookie | Any | Requires `current_password` and `new_password` (12–256 chars for admins, 10–256 otherwise). Revokes all prior sessions and re-issues cookies. |
+| `POST` | `/api/auth/change-password` | Cookie | Any | Requires `current_password` and `new_password` (12–256 chars for admins, 10–256 otherwise). Requires matching `confirm_password` for a temporary password. A supplied confirmation is always checked. Revokes every previous session and returns fresh cookies. |
 
-Example login request & response (fictional data):
+The login, session, refresh, identity and password-change responses include `user_code` and `must_change_password`. The older `userId` remains the profile code. If the flag is true, route to `/change-password`. Business endpoints return 403 until the password changes. A wrong current password or reuse returns 400. Weak or unconfirmed replacements return 422. An invalid login returns a generic 401.
+
+Example for a fictional trainer
 ```json
 // POST /api/auth/login
-{ "username": "coach.demo", "password": "<secret>", "role": "trainer" }
+{ "username": "TRAINER101", "password": "<enter privately>" }
 
 // 200 OK
 {
   "isAuthenticated": true,
   "role": "trainer",
   "userId": "COACH-01",
+  "user_code": "TRAINER101",
+  "must_change_password": true,
   "userName": "Demo Coach",
   "username": "coach.demo",
   "email": null
@@ -63,9 +67,9 @@ All require `Admin` role.
 | `GET` | `/api/admin/roster` | `?q=&role=&status=&page=1&size=10&include_choices=false` | Searchable, paginated non-admin roster with trainer assignment counts and optional `choices` (`coaches`, `trainerId`, `traineeId`). |
 | `GET` | `/api/admin/choices` | — | Active trainer list plus next suggested `COACH-XX` / `TRN-XXX` IDs. |
 | `GET` | `/api/admin/users` | — | All non-archived user accounts ordered by `code`. |
-| `POST` | `/api/admin/users` | `NewTrainer \| NewTrainee` (`password` or legacy `passcode`, 10–256 chars) | Creates active user + role profile (`201`). Returns `409` on duplicate ID/username/email. |
+| `POST` | `/api/admin/users` | `NewTrainer \| NewTrainee` (`password` or legacy `passcode`, 10–256 chars) | Creates an active account and profile, returns `user_code` and requires rotation of the temporary password (`201`). Returns `409` on duplicate ID/username/email. |
 | `GET` | `/api/admin/users/{code}` | Path `code` | Detailed trainer or trainee record. |
-| `PATCH` | `/api/admin/users/{code}` | `AccountPatch` | Updates profile, `username`, `new_password`, `gender`, `email`, `is_active`, trainer fields, or `reassign_to` (required when deactivating a trainer with active/inactive caseload). |
+| `PATCH` | `/api/admin/users/{code}` | `AccountPatch` | Supplying `new_password` revokes sessions and requires rotation. Updates profile, `username`, `gender`, `email`, `is_active`, trainer fields, or `reassign_to` (required when deactivating a trainer with active/inactive caseload). |
 | `DELETE` | `/api/admin/users/{code}` | `?reassign_to=COACH-XX` | Archives account (`deleted_at`, `is_active=false`), revokes sessions, pauses active trainee plan, or reassigns trainer caseload. |
 | `GET` | `/api/admin/trainers` | — | Lists active trainer profiles. |
 | `GET` | `/api/admin/trainees` | — | Lists active trainee profiles. |
